@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Jebena Quest i Godot</title>
+<meta name="claude:search" content="Spillbart plattformeventyr i 2,5D, laget i Godot. Spilleren styrer en jente med en magisk jebena som krymper og vokser for å finne kaffebønnene i kjøkkenet, stua, gangen og på verandaen i et etiopisk-norsk hjem. Malt papirteater med levende lys, skygger og snø. Platformer, puzzle game, browser game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#241a18;color:#f6e8c6;font:600 20px/1.4 Georgia,serif;touch-action:none}
+canvas{display:block;outline:0}
+#status{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center;background:#241a18}
+h1{margin:0;font-size:clamp(40px,8vw,68px);line-height:1;color:#e0ab46}
+#track{width:min(320px,80vw);height:12px;border:2px solid #e0ab46;border-radius:8px;overflow:hidden}
+#fill{height:100%;width:0;background:#a63831}
+p{margin:0;max-width:34em}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Nettleseren støtter ikke spillet.</canvas>
+<div id="status"><h1>Jebena Quest</h1><div id="track"><div id="fill"></div></div><p id="note" role="status">Henter spillet …</p></div>
+<script src="$GODOT_URL"></script>
+<script>
+{
+const box = document.getElementById('status'), note = document.getElementById('note'), fill = document.getElementById('fill');
+const fail = e => { console.error(e); document.getElementById('track').hidden = true; note.textContent = 'Spillet startet ikke. Prøv å laste siden på nytt, eller åpne den i Chrome eller Safari på en datamaskin.'; };
+const engine = new Engine($GODOT_CONFIG), missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+if (missing.length) fail(missing.join(', '));
+else engine.startGame({
+  onProgress(now, all) {
+    const mb = n => Math.round(n / 1048576);
+    if (all > 0) { fill.style.width = Math.min(100, now / all * 100) + '%'; note.textContent = now < all ? `Henter spillet: ${mb(now)} av ${mb(all)} MB` : 'Gjør klar kjøkkenet …'; }
+    else note.textContent = `Henter spillet: ${mb(now)} MB`;
+  },
+}).then(() => { box.remove(); document.getElementById('canvas').focus(); }, fail);
+}
+</script>
+</body>
+</html>

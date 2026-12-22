@@ -31,6 +31,7 @@ Figurene og rommene tegnes med kode. Claude skriver koden. Vi bruker ikke AI-gen
 - **Helt:** en liten jente i habesha kemis og netela. Hun krymper og vokser med kraften fra bestemorens magiske jebena.
 - **Mål:** finne de stjålne kaffebønnene før gjestene kommer til kaffeseremoni.
 - **Sted:** ett habesha-hjem i Norge om vinteren. Rommene er nivåer: kjøkkenet, stua og gangen, med finale på den snødekte verandaen, der hun blir stor igjen.
+- **Spillmotor:** Godot 4.8 (standardversjonen, ikke .NET). Prosjektet ligger i `godot/`, og det kan også kjøres i nettleseren. Den eldre Three.js-versjonen ligger i `game/`.
 - **Omfang:** ett hus først. Flere hus kan komme senere.
 
 ## Forslag, ikke bestemt
@@ -38,7 +39,6 @@ Figurene og rommene tegnes med kode. Claude skriver koden. Vi bruker ikke AI-gen
 - **Tyven** er en skjære. Andre muligheter er en mus i veggen eller en lillebror som ville leke.
 - **Slik lages grafikken:** Python-skript bygger figurene og rommene og lagrer dem som flate utklipp med gjennomsiktig bakgrunn.
 - **Mapper i repoet:** tegnekoden i `art/ink`, de ferdige bildene i `art/renders` og spillet i `game`.
-- **Spillmotor:** nettleseren med Three.js, som i demoen. Den åpnes fra en lenke uten installasjon og er lett for maskinen. Godot er alternativet.
 - **Barnerommet** venter til de tre andre rommene fungerer.
 - **Bevegelse:** hun går bare til sidene, opp og ned, i ett spillag. Kameraet går tett på når hun krymper.
 - **Stor** kan hun dra ut skuffer, flytte ting og løfte lokk. **Liten** kan hun klatre, krype inn i sprekker, sprette på injera og sveve på røkelsesrøyk med netelaen.
@@ -136,3 +136,4 @@ Kjøkkenet ses av en som er liten som en kaffekopp, så alt virker gigantisk. Br
 - **22.12.2026:** Stua og gangen kan spilles. I stua løfter røkelsesrøyken henne inn i mesoben, og i gangen hopper hun på støvler over smeltevannet. Som liten kan hun sveve på sjalet og klatre. Eyob liker rommene og vil nå ha mer liv i jenta.
 - **22.12.2026:** Verandaen kan spilles, så hele huset har en slutt. Hun bærer en glo gjennom vinden, tenner bålet og danser om kapp med skjæra, som gir fra seg bønnene og blir med på kaffen. Skjæra dukker opp i alle rommene og gir bort fjær med etiopiske ordtak når hun danser. Hver fjær gir et nytt sjal. Spillet har fått musikk i etiopiske skalaer, og det husker hva som er funnet. Dette er Claudes forslag, laget etter at Eyob ba om flere kreative ideer.
 - **22.12.2026:** Eyob har bestemt at spillet flyttes til Godot.
+- **22.12.2026:** Hele spillet kjører i Godot, med alle fire rommene, gåtene og musikken fra Three.js-versjonen. Nytt er ekte lys og skygger, partikler, mykere bevegelser og støtte for håndkontroll.
