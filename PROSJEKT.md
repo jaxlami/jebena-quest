@@ -12,20 +12,22 @@ Hun har bestemorens magiske jebena, en kaffekanne av leire. Med kraften fra den 
 
 Spillet skal se ut som et malt papirteater: flate, håndmalte figurer i et rom med ekte dybde (2,5D). Stilen blander japansk og kinesisk tusjmaling med etiopisk kirkekunst.
 
-Eyob lager spillet sammen med Claude, og bruker ChatGPT og Gemini til bildene. Vi er helt i starten: ideen er på plass, men verken bilder eller spillkode er laget ennå.
+Figurene og rommene lages med kode, i Blender eller et lignende verktøy. Vi bruker ikke AI-genererte bilder. Vi er helt i starten: ideen er på plass, men verken grafikk eller spillkode er laget ennå.
 
-## Til deg som leser (ChatGPT, Gemini eller andre)
+## Til deg som leser (ChatGPT, Gemini, Codex eller andre)
 
 - Filen forklarer hva prosjektet er, så du slipper å gjette. Den er ikke en bestilling. Vent til Eyob ber deg om noe.
 - **Bestemt** ligger fast. **Forslag** er ikke godkjent av Eyob, så ikke behandle det som fakta.
 - Sier Eyob noe annet enn filen, så følg Eyob og si fra om forskjellen.
-- Svar Eyob på norsk. Bildepromptene er på engelsk og skal brukes ordrett, ett bilde om gangen.
+- Ikke lag AI-genererte bilder til spillet. Grafikken skal lages med kode.
+- Svar Eyob på norsk.
 
 ## Bestemt
 
 - **Sjanger:** plattformeventyr med gåter.
 - **Format:** alt er i 2,5D, altså flate, malte figurer og ting i et 3D-rom med lag i dybden. Verken ren 2D eller full 3D.
 - **Tegnestil:** japansk og kinesisk tusjmaling blandet med etiopisk kirkekunst, med store øyne, kraftige omriss, oker, rødt og gull. Ikke for realistisk, og lett å kjøre på maskinen.
+- **Grafikk:** figurer og rom lages med kode, i Blender eller et lignende verktøy. Ingen AI-genererte bilder.
 - **Helt:** en liten jente i habesha kemis og netela. Hun krymper og vokser med kraften fra bestemorens magiske jebena.
 - **Mål:** finne de stjålne kaffebønnene før gjestene kommer til kaffeseremoni.
 - **Sted:** ett habesha-hjem i Norge om vinteren. Rommene er nivåer: kjøkkenet, stua og gangen, med finale på den snødekte verandaen, der hun blir stor igjen.
@@ -34,7 +36,8 @@ Eyob lager spillet sammen med Claude, og bruker ChatGPT og Gemini til bildene. V
 ## Forslag, ikke bestemt
 
 - **Tyven** er en skjære. Andre muligheter er en mus i veggen eller en lillebror som ville leke.
-- **Verktøy:** Godot, med PC først. Alternativet er en enkel versjon i nettleseren.
+- **Slik lages grafikken:** Python-skript i Blender bygger figurene og rommene og lagrer dem som flate utklipp med gjennomsiktig bakgrunn. Skriptene ligger i dette repoet.
+- **Spillmotor:** Godot, med PC først. Alternativet er en enkel versjon i nettleseren.
 - **Barnerommet** venter til de tre andre rommene fungerer.
 - **Bevegelse:** hun går bare til sidene, opp og ned, i ett spillag. Kameraet går tett på når hun krymper.
 - **Stor** kan hun dra ut skuffer, flytte ting og løfte lokk. **Liten** kan hun klatre, krype inn i sprekker, sprette på injera og sveve på røkelsesrøyk med netelaen.
@@ -64,9 +67,9 @@ Eyob lager spillet sammen med Claude, og bruker ChatGPT og Gemini til bildene. V
 | Steg | Status |
 |---|---|
 | Spillkonsept | Første versjon er skrevet |
-| 1. Finn stilen: felles stil, helten, kjøkkenet | **Her er vi.** Promptene er klare, ingen bilder er laget ennå |
+| 1. Finn stilen: lag helten og kjøkkenet med kode | **Her er vi.** Utseendet er beskrevet, ingenting er laget ennå |
 | 2. Test kjøkkenet med enkle former i 2,5D | Ikke startet |
-| 3. Sett inn bildene i kjøkkenet | Ikke startet |
+| 3. Sett inn grafikken i kjøkkenet | Ikke startet |
 | 4. Lag stua og gangen | Ikke startet |
 | 5. Lag verandaen og slutten | Ikke startet |
 | 6. Planlegg hus nummer 2 | Senere |
@@ -75,68 +78,52 @@ Rekkefølgen på stegene er et forslag.
 
 ### Neste steg
 
-Når Eyob ber om det, lager ChatGPT **bilde 1, helten**, med stilreglene og prompten lenger ned. Når Eyob er fornøyd, lages bilde 2, kjøkkenet, i samme samtale. Steg 1 er ferdig når de to ser ut som de hører til samme spill.
+Helten lages først, og så kjøkkenet. Steg 1 er ferdig når Eyob er fornøyd og de to ser ut som de hører til samme spill.
 
-### Bilder
+### Grafikk
 
-| Nr. | Bilde | Lages i | Status |
-|---|---|---|---|
-| 1 | Helten | ChatGPT | Ikke laget |
-| 2 | Kjøkkenet | ChatGPT | Ikke laget |
+| Nr. | Hva | Status |
+|---|---|---|
+| 1 | Helten | Ikke laget |
+| 2 | Kjøkkenet | Ikke laget |
 
 ## Hvem gjør hva
 
-- **Eyob** bestemmer, godkjenner bildene og styrer ChatGPT og Gemini selv.
-- **Claude** har oversikten, skriver promptene, bygger spillet og oppdaterer denne filen.
-- **ChatGPT** finner stilen og lager de første bildene av helten og rommene.
-- **Gemini** lager varianter av ferdige bilder, for eksempel helten i ulike positurer.
+- **Eyob** bestemmer og godkjenner.
+- **Claude** har oversikten og oppdaterer denne filen.
+- **Codex** kan skrive kode til grafikken og spillet når Eyob ber om det.
+- **ChatGPT og Gemini** kjenner prosjektet og hjelper når Eyob spør.
 
-## Bildeprompter
+## Slik skal det se ut
 
-Stilreglene gjelder alle bilder. Eldre prompter som sier 2D, skal ikke brukes.
+Dette beskriver utseendet for den som lager grafikken med kode. Det er ikke prompter til en bildegenerator.
 
-### Stilregler
+### Felles stil
 
-```
-I am making a 2.5D platform adventure game. I will ask you for images one at a time. Use these rules for every image in this chat. Do not create an image yet, just reply "ready".
+- Flate utklipp i et 3D-rom, som et papirteater. Kameraet ser scenen fra siden, med tydelig forgrunn, mellomgrunn og bakgrunn.
+- Myke penselstrøk, kraftige mørke omriss, store mandelformede øyne og enkle former.
+- Oker, dyp rødt og gull sammen med svart tusj.
+- Ikke realistisk, ikke anime og ikke blank 3D. Ingen tekst i grafikken.
 
-GAME: A young Ethiopian-Norwegian girl can shrink and grow. She explores her family's home in Norway during a coffee ceremony.
+### 1. Helten
 
-2.5D: Characters and objects are flat, hand-painted cutouts placed in a 3D space, like a paper theatre. The camera sees the scene from the side, with real depth between foreground, middle and background.
+- En modig og nysgjerrig jente på rundt 9 år, med brun hud og mørkt, flettet hår.
+- Hvit habesha kemis med fargerik, vevd tibeb-bord, og hvit netela over skuldrene.
+- Hun holder en liten, svart jebena av leire med et svakt, gyllent skinn.
+- Hele kroppen vises, vendt mot høyre og litt på skrå mot kameraet, i en avslappet positur.
+- Tydelig silhuett, gjennomsiktig bakgrunn, ingen skygge på bakken.
 
-STYLE: Japanese and Chinese ink wash painting blended with traditional Ethiopian church art. Soft brush strokes, bold dark outlines, large almond-shaped eyes, simple shapes. Ochre, deep red and gold with black ink. Not realistic, not anime, no glossy 3D rendering.
+### 2. Kjøkkenet
 
-ALWAYS: Only include what I ask for. No text in the image.
-```
+Kjøkkenet ses av en som er liten som en kaffekopp, så alt virker gigantisk. Bredt format, sett fra siden, uten mennesker eller dyr. Varmt lys inne og kaldt lys ute.
 
-Setningen «Do not create an image yet» gjelder bare når stilreglene limes inn alene. Ber Eyob om et bilde, så lag det.
-
-### Bilde 1: Helten
-
-```
-Image 1: the hero.
-
-A brave, curious girl, about 9 years old, with brown skin and dark braided hair. She wears a white habesha kemis with a colourful woven tibeb border, and a white netela shawl over her shoulders. She holds a small black clay jebena (Ethiopian coffee pot) with a faint golden glow.
-
-Show her once, full body, facing right in a slight three-quarter side view, standing in a relaxed pose. Clear silhouette, as a flat painted cutout. Transparent background, no ground shadow, no other objects.
-```
-
-### Bilde 2: Kjøkkenet
-
-```
-Image 2: the kitchen, in the same style as the hero. Do not include the hero.
-
-The kitchen is seen by someone as small as a coffee cup, so everything looks gigantic. Wide landscape format, side view, with three clear depth layers:
-
-FOREGROUND: the dark edge of a woven mesob basket and a small coffee cup without a handle, partly cropped by the frame.
-MIDDLE: a kitchen worktop with jars of red berbere, a round mitad pan, stacked injera and a black clay jebena. Their flat tops are at different heights, so a character could jump between them.
-BACKGROUND: a pale, simple kitchen wall and a window showing a blue, snowy Norwegian winter evening.
-
-Warm light inside, cool light outside. No people, no animals.
-```
+- **Forgrunn:** den mørke kanten av en mesob og en liten kaffekopp uten hank, delvis utenfor bildekanten.
+- **Mellomgrunn:** en kjøkkenbenk med glass med rød berbere, en rund mitad, stablet injera og en svart jebena. De flate toppene er i ulik høyde, så en figur kan hoppe mellom dem.
+- **Bakgrunn:** en lys, enkel kjøkkenvegg og et vindu mot en blå, snødekt norsk vinterkveld.
 
 ## Logg
 
 - **22.12.2026:** Konseptet er skrevet. Tegnestilen og 2,5D er bestemt. Promptene for stilen, helten og kjøkkenet er klare. Denne filen er opprettet.
 - **22.12.2026:** Filen er flyttet til GitHub-repoet jaxlami/jebena-quest. Det er utgaven der som gjelder og holdes oppdatert.
 - **22.12.2026:** Filen starter nå med en enkel beskrivelse av spillet, skrevet for både ChatGPT og Gemini.
+- **22.12.2026:** Eyob har bestemt at grafikken lages med kode, i Blender eller noe lignende, og ikke med AI-genererte bilder. Bildepromptene er tatt ut og erstattet med beskrivelser av utseendet.
