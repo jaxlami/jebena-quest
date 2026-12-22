@@ -335,7 +335,7 @@ function makeHero(THREE, loader, RIG, height, path = 'art/') {
   }
 
   const api = {
-    group, update, act, mark,
+    group, update, act, mark, holds: true,   // hun tegner selv jebenaen i hånda
     carry(on) { S.carry = !!on; },
     get carrying() { return S.carry; },
     get busy() { return !!(S.act && LOCK[S.act.name]); },
