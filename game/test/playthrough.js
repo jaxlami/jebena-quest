@@ -16,6 +16,7 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEIL: ' + msg); console.
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const errors = []; page.on('pageerror', e => errors.push(e.message));
+    page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
     await page.route(/fonts\.g/, r => r.abort());
     await page.goto(`http://localhost:${server.address().port}/`);
     await page.waitForFunction(() => window.jebena); await page.waitForLoadState('networkidle');
@@ -33,6 +34,8 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEIL: ' + msg); console.
     const still = () => act([], 's.ground && Math.abs(s.vx) < .01');
     let s;
 
+    await act(['right'], 's.x > 27'); await page.evaluate(() => { jebena.keys.right = true; for (let i = 0; i < 9; i++) { jebena.step(); jebena.draw(1 / 60); } });
+    if (shots) await page.screenshot({ path: path.join(shots, '1-gange.png') });
     await act(['right'], 's.x > 30.5'); await still(); await snap('1-skuff');
     s = await act([], 'true', ['size']); s = await act([], 'true', ['use']); assert(!s.drawers[0], 'liten kan ikke dra ut skuffen');
     await act([], 'true', ['size']); s = await act([], 'true', ['use']); assert(s.drawers[0], 'stor kan dra ut den første skuffen');

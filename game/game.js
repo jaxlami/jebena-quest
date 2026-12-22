@@ -54,10 +54,11 @@ function pluck(notes, gap = .07, vol = .12) {
 }
 
 /* ---------- Handlinger ---------- */
-let sayTimer = 0;
+let sayTimer = 0, magic = 0;
 function say(text, seconds = 2.6) { $('say').textContent = text; $('say').classList.add('on'); sayTimer = seconds; }
 
 function puff() {
+  magic = 1;
   for (let i = 0; i < 16; i++) steam.push({ x: p.x + (Math.random() - .5) * 3, y: p.y + Math.random() * body().h * .8, vx: (Math.random() - .5) * 6, vy: 2 + Math.random() * 5, life: 1, size: body().h * (.12 + Math.random() * .2) });
 }
 function changeSize() {
@@ -178,12 +179,55 @@ function flat(name, x, y, w, zBack, zFront) {
   const d = zFront - zBack, m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: texture(name, w, d, 24) }));
   m.rotation.x = -Math.PI / 2; m.position.set(x + w / 2, y, (zBack + zFront) / 2); scene.add(m); return m;
 }
-const HERO_PX = 13 / 1416; // 1416 piksler fra hode til sko i helten på 1024 x 1536
-function heroPart(file, w, h, cx, topPx, pivot) {
-  const t = loader.load(`art/${file}.png`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w * HERO_PX, h * HERO_PX), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .01, depthWrite: false }));
-  const g = new THREE.Group(), px = (cx - 416) * HERO_PX, py = (1480 - pivot) * HERO_PX;
-  g.position.set(px, py, 0); m.position.y = (pivot - topPx - h / 2) * HERO_PX; g.add(m); g.userData.home = py; hero.add(g); return g;
+// Helten er satt sammen av deler som henger i hverandre, se art/hero_rig.js.
+const RIG = window.HERO_RIG, HERO_PX = BIG.h / 1395; // 1395 piksler fra hår til såler
+const part = {}, pose = {};
+function picture(file, w, h, order) {
+  const t = loader.load(`art/${file}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .01, depthWrite: false }));
+  m.renderOrder = order; return m;
+}
+function buildHero() {
+  hero = new THREE.Group(); scene.add(hero);
+  const pivots = { root: [RIG.center_x, RIG.ground_y] };
+  RIG.parts.forEach(q => { pivots[q.name] = q.pivot; part[q.name] = new THREE.Group(); });
+  RIG.parts.forEach((q, i) => {
+    const g = part[q.name], from = pivots[q.parent], [x0, y0, x1, y1] = q.box;
+    g.userData.home = [(q.pivot[0] - from[0]) * HERO_PX, (from[1] - q.pivot[1]) * HERO_PX];
+    g.position.set(...g.userData.home, q.z - (q.parent === 'root' ? 0 : RIG.parts.find(o => o.name === q.parent).z));
+    const m = picture(q.file, (x1 - x0) * HERO_PX, (y1 - y0) * HERO_PX, 1 + i * .01);
+    m.position.set(((x0 + x1) / 2 - q.pivot[0]) * HERO_PX, (q.pivot[1] - (y0 + y1) / 2) * HERO_PX, 0); g.add(m);
+    (q.parent === 'root' ? hero : part[q.parent]).add(g);
+  });
+}
+// Vinkel i grader (med klokka) og løft i piksler for hver del.
+function targetPose(moving) {
+  const w = p.walk, s = Math.sin(w), c2 = Math.cos(2 * w);
+  if (!p.ground) {
+    const b = body(), v = Math.max(-1, Math.min(1, p.vy / Math.sqrt(2 * b.g * b.jump))), up = 1 - .45 * Math.abs(v);
+    return { body: [3 * v], head: [-5 * v], arm_front: [-48 * up], arm_back: [-62 * up], leg_front: [22 * up], leg_back: [-24 * up], netela_tail: [16 * v + 6], braid: [14 * v], hair_puff: [6 * v], look: 4 };
+  }
+  if (moving) return {
+    body: [3, 9 * Math.abs(s)], head: [-2 + 1.2 * c2], arm_front: [26 * s], arm_back: [-26 * s],
+    leg_front: [-25 * s, 16 * Math.max(0, Math.cos(w))], leg_back: [25 * s, 16 * Math.max(0, -Math.cos(w))],
+    netela_tail: [10 + 4 * c2], braid: [8 + 5 * c2], hair_puff: [3 * c2], look: 6,
+  };
+  const t = calm ? 0 : Math.sin(performance.now() / 500);
+  return { body: [0, 1.5 + 1.5 * t], head: [1.2 * t], arm_front: [2 * t], arm_back: [-2 * t], leg_front: [0], leg_back: [0], netela_tail: [2 * t], braid: [-2 * t], hair_puff: [-t], look: 4 * t };
+}
+let blink = 2;
+function animateHero(dt) {
+  const moving = p.ground && Math.abs(p.vx) > .5;
+  p.walk = moving ? p.walk + dt * (p.small ? 20 : 14) : 0;
+  const target = targetPose(moving);
+  for (const n in target) if (n !== 'look') {
+    const now = pose[n] = pose[n] || [0, 0], g = part[n], [hx, hy] = g.userData.home;
+    now[0] = ease(now[0], target[n][0], 28, dt); now[1] = ease(now[1], target[n][1] || 0, 28, dt);
+    g.rotation.z = -now[0] * Math.PI / 180; g.position.set(hx, hy + now[1] * HERO_PX, g.position.z);
+  }
+  part.pupils.position.x = part.pupils.userData.home[0] + (target.look - 2) * HERO_PX;
+  if ((blink -= dt) < 0) blink = 2 + Math.random() * 3;
+  part.lids.visible = blink < .12;
 }
 function build() {
   renderer = new THREE.WebGLRenderer({ canvas: $('stage'), antialias: true });
@@ -213,12 +257,12 @@ function build() {
   fg.push(...decor.filter(d => d.foreground).map(d => d.mesh));
   fg.forEach(m => m.renderOrder = 5);
   shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texture('shadow', 4, 1, 40), transparent: true, depthWrite: false })); scene.add(shadow);
-  hero = new THREE.Group(); scene.add(hero);
-  hero.userData.back = heroPart('hero_foot_back', 180, 200, 320, 1300, 1310);
-  hero.userData.front = heroPart('hero_foot_front', 210, 200, 535, 1300, 1310);
-  hero.userData.body = heroPart('hero_body', 1024, 1536, 512, 0, 1340);
-  // Rekkefølge: bakfot, forfot, kjole
-  hero.userData.back.children[0].renderOrder = 1; hero.userData.front.children[0].renderOrder = 1.1; hero.userData.body.children[0].renderOrder = 1.2;
+  buildHero();
+  // Jebenaen står på benken og lyser opp når hun skifter størrelse
+  const J = RIG.jebena, px = J.height_units / J.size[1], [jw, jh] = J.size.map(n => n * px), pad = J.glow_padding * 2 * px;
+  mesh.jebena = picture('jebena.png', jw, jh, 0); mesh.glow = picture('jebena_glow.png', jw + pad, jh + pad, 0);
+  mesh.jebena.position.set(31.5, COUNTER + jh / 2, -5); mesh.glow.position.set(31.5, COUNTER + jh / 2, -5.1);
+  scene.add(mesh.jebena, mesh.glow);
   puffs = Array.from({ length: 48 }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texture('steam', 1, 1, 64), transparent: true, depthWrite: false })); m.renderOrder = 4; m.visible = false; scene.add(m); return m; });
   resize(); addEventListener('resize', resize);
 }
@@ -264,13 +308,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function draw(dt) {
   p.scale = ease(p.scale, p.small ? SMALL.h / BIG.h : 1, 12, dt); p.z = ease(p.z, p.zTo, 9, dt);
   p.land = Math.max(0, p.land - dt * 6); injera.squash = Math.max(0, injera.squash - dt * 4);
-  const moving = p.ground && Math.abs(p.vx) > .5; p.walk = moving ? p.walk + dt * (p.small ? 17 : 11) : 0;
-  const u = hero.userData, s = Math.sin(p.walk), lift = Math.max(0, Math.cos(p.walk)), lift2 = Math.max(0, -Math.cos(p.walk));
+  animateHero(dt);
   hero.position.set(p.x, p.y, p.z);
-  hero.scale.set(p.scale * p.face * (1 + p.land * .05), p.scale * (1 - p.land * .06 + (p.ground ? 0 : .02)), 1);
-  u.front.rotation.z = p.ground ? s * .42 : .35; u.back.rotation.z = p.ground ? -s * .42 : -.4;
-  u.front.position.y = u.front.userData.home + (moving ? lift * .35 : 0); u.back.position.y = u.back.userData.home + (moving ? lift2 * .35 : 0);
-  u.body.rotation.z = moving ? Math.sin(p.walk) * .018 - .03 : 0; u.body.position.y = u.body.userData.home + (moving ? Math.abs(s) * .12 : 0);
+  hero.scale.set(p.scale * p.face * (1 + p.land * .05), p.scale * (1 - p.land * .06), p.scale);
+  magic = Math.max(0, magic - dt * .8);
+  mesh.glow.material.opacity = Math.min(1, .3 + magic); mesh.glow.scale.setScalar(1 + magic * .35);
   // Skygge på nærmeste flate under henne
   const under = [...ledges(), ...(p.y >= COUNTER ? solids().map(o => ({ x: o.x, w: o.w, y: o.y + o.h })) : [])].filter(l => l.y <= p.y + .05 && p.x > l.x && p.x < l.x + l.w).reduce((a, l) => Math.max(a, l.y), 0);
   const fade = Math.max(.15, 1 - (p.y - under) / (body().h * 1.2));
