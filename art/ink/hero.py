@@ -22,7 +22,6 @@ OUT = Path(__file__).resolve().parents[1] / 'renders/hero'
 W, H, GROUND = 1000, 1500, 1450
 FAST = '--rask' in sys.argv
 S = 1 if FAST else 2
-SAVE = 1 if FAST else 1.0   # lagres i 1000 x 1500
 
 
 def sheet(seed):
@@ -189,7 +188,7 @@ def lids():
 
 def braid_near():
     s = sheet(51)
-    line = smooth([(388, 366), (374, 430), (386, 510), (402, 588)], step=3)
+    line = smooth([(374, 362), (360, 430), (374, 510), (392, 588)], step=3)
     n = 13
     for k in range(n):
         for sgn in (-1, 1):
@@ -209,7 +208,7 @@ def braid_near():
         ring = [tuple(p + nn*17 - tt*6), tuple(p + nn*17 + tt*6), tuple(p - nn*17 + tt*6), tuple(p - nn*17 - tt*6)]
         s.wash(ring, col, 1.05)
         s.ink([(*q, 1) for q in ring], 3, closed=True)
-    s.inks([[(402 + d, 594), (403 + d*1.5, 616), (400 + d*1.3, 640 - abs(d))] for d in (-9, -4, 1, 6, 10)], 6, 'ink', (0, .6))
+    s.inks([[(392 + d, 594), (393 + d*1.5, 616), (390 + d*1.3, 640 - abs(d))] for d in (-9, -4, 1, 6, 10)], 6, 'ink', (0, .6))
     return s
 
 
@@ -394,7 +393,7 @@ PARTS = [
     ('features', features, 'head', (560, 305), .08),
     ('lids', lids, 'head', (560, 305), .085),
     ('netela', netela, 'body', (520, 520), .14),
-    ('braid', braid_near, 'head', (388, 372), .20),
+    ('braid', braid_near, 'head', (374, 366), .20),
 ]
 
 
