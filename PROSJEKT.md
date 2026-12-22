@@ -12,7 +12,7 @@ Hun har bestemorens magiske jebena, en kaffekanne av leire. Med kraften fra den 
 
 Spillet skal se ut som et malt papirteater: flate, håndmalte figurer i et rom med ekte dybde (2,5D). Stilen blander japansk og kinesisk tusjmaling med etiopisk kirkekunst.
 
-Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjøres i Google Colab. Vi bruker ikke AI-genererte bilder. Vi er i starten: første versjon av helten er godkjent, og kjøkkenet kan spilles som en demo med midlertidige former.
+Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjøres i Google Colab. Vi bruker ikke AI-genererte bilder. Vi er i starten: helten er tegnet, og kjøkkenet kan spilles som en demo med midlertidige former.
 
 ## Til deg som leser (ChatGPT, Gemini, Codex eller andre)
 
@@ -69,7 +69,7 @@ Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjø
 | Steg | Status |
 |---|---|
 | Spillkonsept | Første versjon er skrevet |
-| 1. Finn stilen: lag helten og kjøkkenet med kode | **Her er vi.** Første versjon av helten er godkjent. Kjøkkengrafikken gjenstår |
+| 1. Finn stilen: lag helten og kjøkkenet med kode | **Her er vi.** Ny helt er tegnet og er med i demoen. Kjøkkengrafikken gjenstår |
 | 2. Test kjøkkenet med enkle former i 2,5D | **Her er vi.** Spillbar demo er laget og venter på at Eyob prøver den. Koden ligger i `game/` |
 | 3. Sett inn grafikken i kjøkkenet | Ikke startet |
 | 4. Lag stua og gangen | Ikke startet |
@@ -86,7 +86,7 @@ Eyob prøver demoen av kjøkkenet. Samtidig lages kjøkkengrafikken med de navne
 
 | Nr. | Hva | Status |
 |---|---|---|
-| 1 | Helten | Første versjon er godkjent |
+| 1 | Helten | Tegnet på nytt fra bunnen av, uten jebenaen i hendene. Er med i demoen, venter på at Eyob ser på henne |
 | 2 | Kjøkkenet | Ikke laget. Demoen bruker midlertidige former |
 
 ## Hvem gjør hva
@@ -131,3 +131,4 @@ Kjøkkenet ses av en som er liten som en kaffekopp, så alt virker gigantisk. Br
 - **22.12.2026:** Eyob har bestemt at grafikken lages med kode, i Blender eller noe lignende, og ikke med AI-genererte bilder. Bildepromptene er tatt ut og erstattet med beskrivelser av utseendet.
 - **22.12.2026:** Eyob har bestemt at ChatGPT skriver Blender-koden, og at den kjøres i Google Colab. Gemini lager ikke grafikken.
 - **22.12.2026:** Eyob har godkjent første versjon av helten. En spillbar demo av kjøkkenet er laget med midlertidige former.
+- **22.12.2026:** Helten er tegnet på nytt fra bunnen av, og hun holder ikke lenger jebenaen hele tiden. Den nye helten er satt inn i demoen, og jebenaen står på benken.

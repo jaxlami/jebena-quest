@@ -66,4 +66,6 @@ Lagene står bakerst til forrest. Dybden er avstanden mot kameraet.
 | `kitchen_foreground_left` | 12 × 4 | 960 × 320 | 11 | Mørk mesobkant, delvis utenfor bildet |
 | `kitchen_foreground_right` | 7 × 6,5 | 560 × 520 | 11 | Mørk silhuett av en jebena |
 
-Helten hentes fra `art/renders/hero_final.png`. `build_art.py` deler henne i kropp og to føtter, så hun kan gå. Får hun nye mål eller ny positur, må utsnittene i skriptet justeres.
+## Helten og jebenaen
+
+`build_art.py` henter dem fra `art/renders/hero/` når mappen finnes: `rig.json`, en PNG for hver kroppsdel, `jebena.png`, `jebena_glow.png` og `jebena.json`. Delene kan tegnes på nytt uten å endre koden, så lenge navnene og lerretet er de samme. Bevegelsene ligger i `targetPose` i `game.js`.
