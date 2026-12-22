@@ -37,6 +37,9 @@ function makeHero(THREE, loader, RIG, height, path = 'art/') {
   });
   const order = n => mesh[n].renderOrder;
 
+  const FRONT_ARM = ['arm_front', 'hand_front_relax', 'hand_front_fist', 'hand_front_open', 'fore_front'], base = {}, top = order('braid');
+  FRONT_ARM.forEach(q => base[q] = order(q));
+
   // Jebenaen henger i hanken, bak fingrene og foran ermet
   const J = RIG.jebena, jk = 343 / J.size[1], pot = new THREE.Group(), wrist = info.hand_front_relax.pivot;
   {
@@ -48,7 +51,7 @@ function makeHero(THREE, loader, RIG, height, path = 'art/') {
   const spout = new THREE.Object3D(); spout.position.set((J.spout[0] - J.handle[0]) * jk * PX, (J.handle[1] - J.spout[1]) * jk * PX, 0); pot.add(spout);
   // Kaffestrålen
   const stream = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 8), new THREE.MeshBasicMaterial({ color: '#4a2413', transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-  stream.geometry.translate(0, -.5, 0); stream.renderOrder = order('braid') + .02; stream.visible = false; stream.frustumCulled = false; group.add(stream);
+  stream.geometry.translate(0, -.5, 0); stream.renderOrder = order('braid') + .08; stream.visible = false; stream.frustumCulled = false; group.add(stream);
   // Små tegn over hodet
   const marks = RIG.marks.flatMap(q => [0, 1, 2].map(i => {
     const [x0, y0, x1, y1] = q.box, m = new THREE.Mesh(new THREE.PlaneGeometry((x1 - x0) * PX, (y1 - y0) * PX), material(q.file));
@@ -129,8 +132,8 @@ function makeHero(THREE, loader, RIG, height, path = 'art/') {
   function climbPose(P, F, s) {
     const w = S.climb, a = Math.sin(w), hang = Math.abs(s.vy) < .3 ? 1 : 0;
     Object.assign(P, {
-      torso: [3 * a - 2, 0, 0], head: [-9 + 2 * a], arm_front: [-146 + 20 * a], fore_front: [-18 - 28 * Math.max(0, -a)], arm_back: [-146 - 20 * a], fore_back: [-18 - 28 * Math.max(0, a)],
-      hip_front: [-34 + 26 * a], leg_front: [58 - 22 * a], foot_front: [6], hip_back: [-34 - 26 * a], leg_back: [58 + 22 * a], foot_back: [6], skirt: [2 * a],
+      torso: [3 * a - 2, 0, 0], head: [-9 + 2 * a], arm_front: [158 + 15 * a], fore_front: [14 + 26 * Math.max(0, -a)], arm_back: [-156 + 15 * a], fore_back: [-14 - 26 * Math.max(0, a)],
+      hip_front: [-16 + 20 * a], leg_front: [48 - 24 * a], foot_front: [6], hip_back: [-16 - 20 * a], leg_back: [48 + 24 * a], foot_back: [6], skirt: [2 * a],
     });
     F.hands = 'fist'; F.look = [5, hang ? -3 : 10]; F.mouth = hang ? 'smile' : 'worry'; F.brow = [2, 3];
   }
@@ -179,7 +182,7 @@ function makeHero(THREE, loader, RIG, height, path = 'art/') {
     },
     cheer(P, F, t, a) {
       const j = Math.abs(Math.sin(t * Math.PI * 3)), on = hump(t, 0, .1, .9, 1); S.hop = 62 * j * on; crouch(.3 * (1 - j) * on, P);
-      Object.assign(P, { torso: [-3 * on], head: [-6 * on], arm_front: [(-150 + 16 * j) * on], fore_front: [(-20 - 24 * (1 - j)) * on], arm_back: [(-158 + 16 * j) * on], fore_back: [(-14 - 24 * (1 - j)) * on] });
+      Object.assign(P, { torso: [-3 * on], head: [-6 * on], arm_front: [(146 - 16 * j) * on], fore_front: [(14 + 24 * (1 - j)) * on], arm_back: [(-158 + 16 * j) * on], fore_back: [(-14 - 24 * (1 - j)) * on] });
       if (S.carry) P.arm_front = [-30];
       F.mouth = 'grin'; F.eyes = t > .15 && t < .8 ? 'happy' : 'open'; F.brow = [8, 9]; F.hands = 'open';
       if (!a.h && t > .2) { a.h = 1; mark('heart', 190, 1330, 30, 130, 1.4); mark('heart', -230, 1240, -30, 110, 1.2, .7); }
@@ -283,6 +286,10 @@ function makeHero(THREE, loader, RIG, height, path = 'art/') {
     bone.eyes.scale.y = 1 + .07 * now.wide; bone.pupils.scale.setScalar(1 - .16 * now.wide * (F.tiny ? 1.6 : 1));
     for (const m of ['smile', 'grin', 'oh', 'worry', 'strain']) mesh[`mouth_${m}`].visible = m === F.mouth;
     for (const side of ['front', 'back']) { let hnd = side === 'back' && F.handBack || F.hands; if (side === 'front' && S.carry) hnd = 'fist'; for (const q of ['relax', 'fist', 'open']) mesh[`hand_${side}_${q}`].visible = q === hnd; }
+
+    // En løftet arm må foran hodet og sjalet, ellers forsvinner den bak håret
+    const above = Math.abs(now.arm_front[0]) > 100;
+    if (above !== S.above) { S.above = above; for (const q of FRONT_ARM) mesh[q].renderOrder = base[q] + (above ? top - base.arm_front + .001 : 0); }
 
     // Seilet
     S.sail = clamp(S.sail + (s.gliding ? 7 : -9) * dt, 0, 1); const sl = soft(S.sail);

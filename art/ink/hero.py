@@ -522,6 +522,8 @@ def limb(side, piece):
         return hand(seed + 2, *d, far, piece)
     dx = -22 if side == 'front' else 116
     s = leg(81 if side == 'front' else 82, dx, far)
+    if piece == 'shin':   # rundt kne, så leggen ikke stikker ut av skjørtet når hun løfter beinet
+        cut(s, True, (450 + dx, KNEE), 41)
     return cut(s, piece == 'foot', (ANKLE[0] + dx, ANKLE[1]), 37)
 
 
