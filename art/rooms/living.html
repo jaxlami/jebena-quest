@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stua i Jebena Quest</title>
+<meta name="claude:search" content="Stua i et habesha-hjem, malt i lag med tusj og pigment. Man går sidelengs gjennom rommet i 2,5D, bytter mellom stor og liten jente, skyver røkelseskaret og ser inn i mesoben. En prøvescene for et plattformspill.">
+<style>
+  :root { --ink: #1f1719; --paper: #f6eedb; --red: #a32a22; --gold: #d99a2b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #2a1a14; overflow: hidden; }
+  body { font: 16px/1.4 Georgia, "Times New Roman", serif; color: var(--ink); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); pointer-events: none; }
+  button { pointer-events: auto; min-height: 44px; padding: 8px 16px; font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; cursor: pointer; }
+  button:hover { background: #fffaf0; }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--red); color: #fff6e2; }
+  button:disabled { opacity: .55; cursor: default; }
+  #msg { position: fixed; inset: 0; display: grid; place-items: center; color: var(--paper); padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="Stua. Bruk piltastene eller dra for å gå gjennom rommet."></canvas>
+<div id="msg">Henter stua …</div>
+<div class="bar">
+  <button id="left" aria-label="Gå mot venstre">←</button>
+  <button id="right" aria-label="Gå mot høyre">→</button>
+  <button id="size" aria-pressed="false">Bli liten</button>
+  <button id="push">Skyv røkelseskaret</button>
+  <button id="inside" aria-pressed="false">Se inni mesoben</button>
+</div>
+<script src="../../game/lib/three.min.js"></script>
+<script>
+// Prøvescene for stua: setter bildene på plass etter layers.json. Ingen spillregler her.
+'use strict';
+const ART = window.ART || '../renders/livingroom/', HERO = window.HERO || '../renders/hero/hero_still.png';
+const $ = id => document.getElementById(id);
+const BIG = 13, SMALL = 2.4;
+const st = { x: 27, small: false, inside: false, push: 0, pushTo: 0, face: 1, dir: 0, scale: 1, walk: 0 };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const loader = new THREE.TextureLoader(), tex = {};
+let renderer, scene, cam, room, view, hero, smoke = [], glows = {}, node = {}, fades = [];
+
+const texture = url => tex[url] = tex[url] || (() => {
+  const t = loader.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+})();
+function card(url, x, y, w, h, z, order = 0) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: texture(url), transparent: true, depthWrite: false }));
+  m.position.set(x + w / 2, y + h / 2, z); m.renderOrder = z * 10 + order; scene.add(m); return m;
+}
+function flat(p, i) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), new THREE.MeshBasicMaterial({ map: texture(ART + p.name + '.webp'), transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(p.x + p.w / 2, p.y, p.z + p.h / 2); m.renderOrder = -60 + i; scene.add(m);
+}
+function glow(g) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const k = c.getContext('2d'), r = k.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, g.color); r.addColorStop(.35, g.color + '70'); r.addColorStop(1, g.color + '00');
+  k.fillStyle = r; k.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(g.d, g.d), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: g.o }));
+  m.position.set(g.x, g.y, g.z); m.renderOrder = g.z * 10 + 3; m.userData.base = g.o; scene.add(m); return m;
+}
+function build() {
+  renderer = new THREE.WebGLRenderer({ canvas: $('stage'), antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#2a1a14');
+  cam = new THREE.PerspectiveCamera(30, 1, 1, 300);
+  let n = 0;
+  for (const l of room.layers) {
+    if (l.flat) { flat(l, n++); continue; }
+    const m = card(ART + l.name + '.webp', l.x, l.y, l.w, l.h, l.z); m.userData.x = m.position.x;
+    if (l.sway) m.userData.sway = l.x; else node[l.name.replace('livingroom_', '')] = m;
+    if (l.foreground) fades.push(m);
+  }
+  for (const g of room.glows) glows[g.follows.replace('livingroom_', '')] = glow(g);
+  const s = room.parts.smoke;
+  smoke = [0, 1].map(i => { const m = card(ART + s.file, 0, 0, s.w * .62, s.h * .8, .5, i); return m; });
+  const H = 13 / 1393, w = 1000 * H, h = 1500 * H;
+  hero = new THREE.Group(); const b = card(HERO, -520 * H, -50 * H, w, h, 0); hero.add(b); b.renderOrder = room.level.play_z * 10; scene.add(hero);
+  resize(); addEventListener('resize', resize);
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); view = null; }
+const ease = (a, b, r, dt) => a + (b - a) * (1 - Math.exp(-r * dt));
+function draw(t, dt) {
+  if (st.dir) { st.x = Math.max(3, Math.min(77, st.x + st.dir * (st.small ? 9.5 : 15) * dt)); st.face = st.dir; st.walk += dt * 10; } else st.walk = 0;
+  st.scale = ease(st.scale, st.small ? SMALL / BIG : 1, 10, dt); st.push = ease(st.push, st.pushTo, 3, dt);
+  hero.position.set(st.x, Math.abs(Math.sin(st.walk)) * .3 * st.scale, room.level.play_z); hero.scale.set(st.scale * st.face, st.scale, 1);
+  const p = room.parts.incense_burner, off = st.push * (p.push.to_x - p.push.from_x);
+  node.incense_burner.position.x = node.incense_burner.userData.x + off; glows.incense_burner.position.x = p.glow.x + off;
+  smoke.forEach((m, i) => {
+    const q = calm ? .5 : (t * .09 + i * .5) % 1;
+    m.position.set(p.smoke.x + off + .5 * Math.sin(t * .5 + i * 3) * (calm ? 0 : 1), p.smoke.y + 3.2 + q * 3.4, .5); m.scale.set((i ? -1 : 1) * (.5 + q * .7), .7 + q * .5, 1); m.material.opacity = Math.sin(q * Math.PI) * .85;
+  });
+  node.mesob.visible = !st.inside; node.mesob_inside.visible = node.beans.visible = st.inside;
+  if (!calm) {
+    for (const k in glows) glows[k].material.opacity = glows[k].userData.base * (1 + .08 * Math.sin(t * (k === 'floor_lamp' || k === 'star_lamp' ? .8 : 7) + k.length));
+    scene.children.forEach(m => { if (m.userData.sway !== undefined) m.rotation.z = Math.sin(t * .9 + m.userData.sway) * .012; });
+  }
+  fades.forEach(m => m.material.opacity = ease(m.material.opacity, st.small ? .92 : 1, 5, dt));
+  const wide = cam.aspect < 1.3 ? Math.min(1.5, 1.3 / cam.aspect) : 1, h = (st.small ? 14 : 30) * wide, half = h * cam.aspect / 2;
+  const tx = half * 2 > 80 ? 40 : Math.max(half - 1, Math.min(81 - half, st.x + st.face * (st.small ? 1.6 : 3))), ty = h * .5 - (st.small ? 2.4 : 4.6) - (cam.aspect < 1 ? h * .1 : 0);
+  view = view || { x: tx, y: ty, h }; view.x = ease(view.x, tx, 4, dt); view.y = ease(view.y, ty, 5, dt); view.h = ease(view.h, h, 4, dt);
+  cam.position.set(view.x, view.y + view.h * .05, view.h / 2 / Math.tan(Math.PI / 12)); cam.lookAt(view.x, view.y, 0);
+  renderer.render(scene, cam);
+}
+function setSize(v) { st.small = v; $('size').textContent = v ? 'Bli stor' : 'Bli liten'; $('size').setAttribute('aria-pressed', v); }
+$('size').onclick = () => setSize(!st.small);
+$('push').onclick = () => { st.pushTo = 1 - st.pushTo; $('push').textContent = st.pushTo ? 'Skyv karet tilbake' : 'Skyv røkelseskaret'; };
+$('inside').onclick = () => { st.inside = !st.inside; $('inside').setAttribute('aria-pressed', st.inside); };
+for (const [id, d] of [['left', -1], ['right', 1]]) {
+  $(id).addEventListener('pointerdown', e => { e.preventDefault(); $(id).setPointerCapture(e.pointerId); st.dir = d; });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(k => $(id).addEventListener(k, () => st.dir = 0));
+}
+const KEY = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+addEventListener('keydown', e => { if (KEY[e.code]) { st.dir = KEY[e.code]; e.preventDefault(); } if (e.code === 'KeyQ' && !e.repeat) setSize(!st.small); });
+addEventListener('keyup', e => { if (KEY[e.code] === st.dir) st.dir = 0; });
+addEventListener('blur', () => st.dir = 0);
+let drag = null;
+$('stage').addEventListener('pointerdown', e => { drag = { x: e.clientX, at: st.x }; $('stage').setPointerCapture(e.pointerId); });
+$('stage').addEventListener('pointermove', e => { if (!drag) return; const n = Math.max(3, Math.min(77, drag.at - (e.clientX - drag.x) / innerHeight * view.h)); if (Math.abs(n - st.x) > .05) st.face = Math.sign(n - st.x); st.x = n; });
+['pointerup', 'pointercancel'].forEach(k => $('stage').addEventListener(k, () => drag = null));
+
+let last = 0;
+window.stue = { st, draw, paused: false, reset() { view = null; } };
+(async () => {
+  try {
+    room = window.ROOM || await (await fetch(ART + 'layers.json')).json();
+    const loaded = new Promise(r => { THREE.DefaultLoadingManager.onLoad = r; THREE.DefaultLoadingManager.onError = u => console.error('Mangler', u); });
+    build(); await loaded; $('msg').remove(); window.stue.ready = true;
+    requestAnimationFrame(function loop(t) { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (!window.stue.paused) draw(t / 1000, dt); requestAnimationFrame(loop); });
+  } catch (e) { console.error(e); if ($('msg')) $('msg').textContent = 'Fikk ikke tegnet stua i denne nettleseren.'; }
+})();
+</script>
+</body>
+</html>
