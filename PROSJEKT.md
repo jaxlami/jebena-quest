@@ -102,7 +102,7 @@ Dette beskriver utseendet for den som lager grafikken med kode. Det er ikke prom
 
 - Flate utklipp i et 3D-rom, som et papirteater. Kameraet ser scenen fra siden, med tydelig forgrunn, mellomgrunn og bakgrunn.
 - Myke penselstrøk, kraftige mørke omriss, store mandelformede øyne og enkle former.
-- Oker, dyp rødt og gull sammen med svart tusj.
+- Oker, dypt rødt og gull sammen med svart tusj.
 - Ikke realistisk, ikke anime og ikke blank 3D. Ingen tekst i grafikken.
 
 ### 1. Helten
