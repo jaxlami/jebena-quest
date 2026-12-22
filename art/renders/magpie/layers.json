@@ -1,0 +1,83 @@
+{
+ "layers": [
+  {
+   "name": "bird",
+   "w": 6.2,
+   "h": 5.8,
+   "role": "løs"
+  },
+  {
+   "name": "bird_beak",
+   "w": 4,
+   "h": 2.6,
+   "role": "løs"
+  },
+  {
+   "name": "bird_jaw",
+   "w": 1.7,
+   "h": 0.7,
+   "role": "løs"
+  },
+  {
+   "name": "bird_wing",
+   "w": 4.1,
+   "h": 2.9,
+   "role": "løs"
+  },
+  {
+   "name": "bird_tail",
+   "w": 5.2,
+   "h": 2.2,
+   "role": "løs"
+  },
+  {
+   "name": "bird_leg",
+   "w": 1.1,
+   "h": 1.6,
+   "role": "løs"
+  },
+  {
+   "name": "pouch",
+   "w": 2,
+   "h": 2.3,
+   "role": "løs"
+  },
+  {
+   "name": "feather",
+   "w": 4,
+   "h": 2,
+   "role": "løs"
+  },
+  {
+   "name": "fire",
+   "w": 5.4,
+   "h": 6.2,
+   "role": "løs"
+  },
+  {
+   "name": "flame",
+   "w": 2,
+   "h": 2,
+   "role": "løs"
+  },
+  {
+   "name": "note",
+   "w": 2,
+   "h": 2,
+   "role": "løs"
+  },
+  {
+   "name": "popcorn",
+   "w": 1,
+   "h": 1,
+   "role": "løs"
+  },
+  {
+   "name": "eye_white",
+   "w": 1,
+   "h": 1,
+   "role": "løs"
+  }
+ ],
+ "glows": []
+}

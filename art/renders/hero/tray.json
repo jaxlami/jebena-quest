@@ -1,0 +1,30 @@
+{
+ "size": [
+  508,
+  171
+ ],
+ "units": [
+  4.2,
+  1.414
+ ],
+ "units_per_pixel": 0.008268,
+ "cups": [
+  [
+   112,
+   23
+  ],
+  [
+   254,
+   15
+  ],
+  [
+   396,
+   23
+  ]
+ ],
+ "coffee_size": [
+  84,
+  28
+ ],
+ "note": "cups er midten av åpningen i hver kopp, i piksler fra øverst til venstre. coffee.png legges med midten der."
+}

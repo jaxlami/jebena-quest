@@ -32,7 +32,8 @@ s.image().save('ting.png')
 
 ## Helten i spillet
 
-- `rig.json` lister delene bakerst til forrest med forelder, leddpunkt (piksler i 1000 × 1500) og dybde `z` i spillenheter. Sålene står på `ground_y`.
-- `lids` vises bare når hun blunker. `pupils` kan flyttes noen få piksler sidelengs, så hun ser seg rundt.
-- Funksjonen `pose` i `preview.py` har ferdige vinkler for å stå, gå og hoppe. `python3 art/ink/preview.py film.mp4` viser dem.
-- Hun holder ingenting. `jebena.png` er en egen ting, og `jebena.json` sier hvor hanken og tuten er. `jebena_glow.png` legges bak, 120 piksler større på hver side.
+- `rig.json` lister delene bakerst til forrest med forelder, leddpunkt og boksen de dekker (piksler i 1000 × 1500), og dybde `z` i spillenheter. `nodes` er ledd uten bilde. Sålene står på `ground_y`.
+- `game/hero.js` beveger henne: gange, hopp, sveving, klatring, handlinger, uttrykk og små vaner. Bruken står øverst i filen.
+- `game/test/hero.html` er et prøverom med en knapp for hver bevegelse. Åpne det gjennom samme server som spillet.
+- Jebenaen, skinnet, brettet med tre kopper (`tray.json` sier hvor åpningene er) og kaffen lages av `jebena.py`.
+- Etter en endring: kjør `python3 game/build_art.py`.

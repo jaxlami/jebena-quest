@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Jebena Quest</title>
+<meta name="claude:search" content="Spillbar demo av et plattformspill med gåter i 2,5D. Spilleren styrer en jente med en magisk jebena som krymper og vokser for å finne kaffebønnene i kjøkkenet, stua, gangen og på verandaen i et etiopisk-norsk hjem. Malt papirteater i oker, rødt og grønt. Platformer, puzzle game, browser game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@500;600&family=Noto+Serif+Ethiopic:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#241a18;--paper:#f6e8c6;--red:#8e2a26;--gold:#e0ab46}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#e2bd7c;color:var(--ink);font:500 18px/1.4 Grenze,Georgia,serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+button{font:600 18px/1 Grenze,Georgia,serif;color:var(--paper);background:var(--red);border:2px solid var(--ink);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:none}
+button:hover{background:#a63831}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#bar>*{pointer-events:auto}#goal{margin-right:auto;background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:8px 14px;line-height:1.4}
+#say{position:fixed;left:50%;top:76px;transform:translateX(-50%);width:max-content;max-width:min(92vw,560px);background:var(--ink);color:var(--paper);border-radius:6px;padding:10px 18px;font-size:20px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#say.on{opacity:1}
+#prompt{position:fixed;transform:translate(-50%,-120%);display:flex;gap:8px;align-items:center;background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:6px 12px;white-space:nowrap;pointer-events:none}
+#prompt.no{opacity:.8}#prompt.no kbd{display:none}
+kbd{font:600 16px/1 Grenze,Georgia,serif;display:inline-block;min-width:28px;text-align:center;background:var(--ink);color:var(--paper);border-radius:4px;padding:6px 8px}
+.touch kbd.pc{display:none}
+#pad{display:none}.touch #pad{position:fixed;left:12px;right:12px;bottom:16px;display:flex;justify-content:space-between;align-items:end;gap:8px;pointer-events:none}
+#pad div{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}#pad div:last-child{justify-content:end;max-width:200px}#pad button{min-width:60px;min-height:60px;opacity:.92}
+#stage{transition:opacity .4s}.loading #stage{opacity:0}#wait{position:fixed;left:0;right:0;bottom:24px;margin:0;text-align:center;font-size:18px;display:none}.loading #wait{display:block}
+#pick p{margin:18px 0 0;font-size:18px}#pick p button{font-size:18px;min-height:44px;padding:0 14px;margin-left:4px;background:transparent;border-color:var(--gold);color:var(--paper)}#pick p button:hover{background:var(--red)}
+.card{position:fixed;inset:0;display:grid;place-items:end start;padding:clamp(16px,4vw,48px);background:linear-gradient(75deg,rgba(36,26,24,.88) 0,rgba(36,26,24,.62) 38%,rgba(36,26,24,0) 72%);color:var(--paper);overflow:auto}
+.card>div{max-width:480px}h1{font:600 clamp(44px,6vw,68px)/.95 "Grenze Gotisch",Georgia,serif;margin:0 0 14px;color:var(--gold)}
+.card p{margin:0 0 14px;font-size:19px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 14px;font-size:17px;align-items:center}dt{white-space:nowrap}dd{margin:0}
+.touch dl{display:none}.card button{font-size:22px;min-height:54px;padding:0 28px}
+#beats{position:fixed;left:50%;top:130px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:10px 16px;pointer-events:none}
+#beats span{margin-right:8px;white-space:nowrap}#beats b{width:44px;height:44px;display:grid;place-items:center;font-size:26px;line-height:1;border-radius:50%;border:2px solid var(--ink)}#beats b.now{background:var(--gold)}#beats b.ok{background:#2f6a55;color:var(--paper)}
+#feather{position:fixed;right:16px;top:148px;width:min(92vw,380px);background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:14px 18px;pointer-events:none}#feather p,#bookList p{margin:0 0 4px}#feather img{float:right}
+#featherGift{color:var(--red);font-weight:600}.am{font:600 22px/1.4 "Noto Serif Ethiopic",Kefa,Nyala,serif}.no{font-weight:600}
+#book{z-index:3;background:rgba(36,26,24,.985)}#bookList>div{margin-bottom:20px}#bookList .am{color:var(--gold);font-size:26px}
+#pick #list{display:flex;flex-wrap:wrap;gap:8px}#pick #list button{margin:0}#pick #tally{font-size:16px;margin:10px 0 0}#album{margin-top:10px}#album{font-size:18px;min-height:44px;padding:0 14px;background:transparent;border-color:var(--gold)}
+@media(max-width:600px){#bar button{padding:0 11px;font-size:16px}#goal{width:100%;font-size:17px;padding:8px 10px}.card{background:linear-gradient(0deg,rgba(36,26,24,.94) 0,rgba(36,26,24,.86) 45%,rgba(36,26,24,0) 80%)}#say{top:128px}#feather{top:190px;left:12px;right:12px;width:auto}#beats{top:200px;padding:8px 10px}#beats b{width:36px;height:36px}}
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="Spillet"></canvas>
+<p id="wait" role="status">Henter rommet …</p>
+<div id="game" hidden>
+  <div id="bar">
+    <span id="goal"><span id="goalText">Finn posen med kaffebønner.</span> Løse bønner: <b id="count">0</b></span>
+    <button id="shawl" hidden>Bytt sjal</button><button id="hint">Hint</button><button id="mute">Lyd av</button><button id="restart">Start på nytt</button><button id="rooms">Rom</button>
+  </div>
+  <div id="prompt" hidden><kbd class="pc">E</kbd><span id="promptText"></span></div>
+  <div id="say" role="status"></div>
+  <div id="beats" role="status" hidden></div>
+  <div id="feather" role="status" hidden><img src="art/feather.webp" alt="" width="96" height="48"><div id="featherText"></div><p id="featherGift"></p></div>
+  <div id="pad">
+    <div><button data-key="left" aria-label="Gå til venstre">←</button><button data-key="right" aria-label="Gå til høyre">→</button><button data-key="down" aria-label="Hopp ned">↓</button></div>
+    <div><button data-key="dance">Dans</button><button data-key="use">Bruk</button><button data-key="size" id="size">Bli liten</button><button data-key="jump">Hopp</button></div>
+  </div>
+</div>
+<section class="card" id="start"><div>
+  <h1>Jebena Quest</h1>
+  <p>Gjestene kommer snart til kaffeseremoni, men kaffebønnene er borte. Bruk den magiske jebenaen til å bli liten og stor, og finn dem rom for rom.</p>
+  <dl>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Gå (eller A og D)</dd>
+    <dt><kbd>Mellomrom</kbd></dt><dd>Hopp</dd>
+    <dt>Hold <kbd>Mellomrom</kbd></dt><dd>Svev på sjalet eller klatre, som liten</dd>
+    <dt><kbd>Q</kbd></dt><dd>Bli liten eller stor</dd>
+    <dt><kbd>E</kbd></dt><dd>Dra, løft, ta med og hell når du er stor</dd>
+    <dt><kbd>F</kbd></dt><dd>Dans eskista. Skjæra liker det</dd>
+    <dt><kbd>↓</kbd></dt><dd>Hopp ned</dd>
+  </dl>
+  <p id="fail" hidden>Nettleseren klarte ikke å starte 3D-grafikken. Prøv Chrome eller Safari med maskinvareakselerasjon på.</p>
+  <div id="pick"><button id="go" data-room="kitchen">Start på kjøkkenet</button>
+  <p id="list"><button data-room="livingroom">Stua</button><button data-room="hallway">Gangen</button><button data-room="veranda">Verandaen</button></p>
+  <p id="tally">Løse bønner: kjøkkenet <b data-found="kitchen"></b>, stua <b data-found="livingroom"></b>, gangen <b data-found="hallway"></b>, verandaen <b data-found="veranda"></b></p>
+  <button id="album" hidden></button></div>
+</div></section>
+<section class="card" id="end" hidden><div>
+  <h1 id="endTitle"></h1>
+  <p id="endText"></p>
+  <p id="score"></p>
+  <button id="next"></button> <button id="again">Spill igjen</button> <button id="endRooms">Alle rom</button>
+</div></section>
+<section class="card" id="book" role="dialog" aria-label="Skjæras ordtak" hidden><div>
+  <h1>Skjæras ordtak</h1>
+  <div id="bookList"></div>
+  <button id="bookClose">Lukk</button>
+</div></section>
+<script src="lib/three.min.js"></script>
+<script src="art/manifest.js"></script>
+<script src="art/hero_rig.js"></script>
+<script src="paint.js"></script>
+<script src="music.js"></script>
+<script src="extras.js"></script>
+<script src="rooms.js"></script>
+<script src="hero.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

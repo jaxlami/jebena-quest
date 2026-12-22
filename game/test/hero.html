@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="nb"><meta charset="utf-8"><title>Prøverom for helten</title>
+<style>body{margin:0;background:#e2bd7c;font:17px Georgia,serif;color:#241a18}#b{position:fixed;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;padding:7px 12px;border:2px solid #241a18;border-radius:6px;background:#f8ecd0}canvas{display:block}</style>
+<canvas id="c"></canvas><div id="b"></div>
+<script src="../lib/three.min.js"></script><script src="../art/hero_rig.js"></script><script src="../hero.js"></script>
+<script>
+// Trykk på en knapp for å se en bevegelse. Brukes også av hero_shots.js.
+const R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 200);
+scene.background = new THREE.Color('#e2bd7c');
+const wait = new THREE.LoadingManager(), girl = makeHero(THREE, new THREE.TextureLoader(wait), HERO_RIG, 13, '../art/'); scene.add(girl.group);
+const line = new THREE.Mesh(new THREE.PlaneGeometry(200, .1), new THREE.MeshBasicMaterial({ color: '#8a5a2c' })); line.position.set(0, -.05, -1); scene.add(line);
+const state = { vx: 0, vy: 0, ground: true, small: false, gliding: false, climbing: false, look: null, calm: false };
+function size(w, h) { R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); cam.position.set(0, 7.6, 19 / 2 / Math.tan(Math.PI / 12)); cam.lookAt(0, 7.6, 0); }
+size(innerWidth, innerHeight); addEventListener('resize', () => size(innerWidth, innerHeight));
+const still = { vx: 0, vy: 0, ground: true, gliding: false, climbing: false };
+const poses = { stå: still, gå: { ...still, vx: 15 }, 'gå som liten': { ...still, vx: 9.5, small: true }, hopp: { ...still, ground: false, vy: 14 }, fall: { ...still, ground: false, vy: -20 }, svev: { ...still, ground: false, vy: -5, gliding: true, small: true }, klatre: { ...still, ground: false, climbing: true, vy: 7.5, small: true }, brems: { ...still, vx: -12 } };
+const put = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; document.getElementById('b').append(b); };
+for (const k in poses) put(k, () => Object.assign(state, { small: false }, poses[k]));
+for (const k in girl.lengths) put(k, () => { Object.assign(state, still); if (k === 'pour') girl.carry(true); girl.act(k); });
+for (const k of ['look', 'twirl', 'hum', 'netela', 'tap', 'wave', 'wonder', 'tiptoe']) put('vane: ' + k, () => { Object.assign(state, still); girl.habit(k); });
+const frame = dt => { girl.update(dt, state); R.render(scene, cam); };
+let last = 0; window.manual = false; wait.onLoad = () => window.ready = true;
+requestAnimationFrame(function loop(t) { const dt = (t - last) / 1000; last = t; if (!manual) frame(Math.min(dt, .05)); requestAnimationFrame(loop); });
+</script></html>
