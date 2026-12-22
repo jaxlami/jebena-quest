@@ -6,66 +6,346 @@
  "ground_y": 1450,
  "center_x": 520,
  "faces": "right",
- "parts": [
-  {
-   "name": "netela_tail",
-   "file": "hero_netela_tail.png",
-   "parent": "body",
-   "pivot": [
-    430,
-    530
-   ],
-   "z": -0.3
-  },
-  {
-   "name": "arm_back",
-   "file": "hero_arm_back.png",
-   "parent": "body",
-   "pivot": [
-    622,
-    540
-   ],
-   "z": -0.24
-  },
-  {
-   "name": "leg_back",
-   "file": "hero_leg_back.png",
-   "parent": "root",
-   "pivot": [
-    566,
-    1080
-   ],
-   "z": -0.12
-  },
-  {
-   "name": "leg_front",
-   "file": "hero_leg_front.png",
-   "parent": "root",
-   "pivot": [
-    428,
-    1080
-   ],
-   "z": -0.06
-  },
+ "nodes": [
   {
    "name": "body",
-   "file": "hero_body.png",
    "parent": "root",
    "pivot": [
     520,
     1080
+   ]
+  },
+  {
+   "name": "hip_front",
+   "parent": "root",
+   "pivot": [
+    428,
+    1010
+   ]
+  },
+  {
+   "name": "hip_back",
+   "parent": "root",
+   "pivot": [
+    566,
+    1010
+   ]
+  },
+  {
+   "name": "face",
+   "parent": "head",
+   "pivot": [
+    560,
+    305
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "sail",
+   "file": "hero_sail.png",
+   "parent": "torso",
+   "pivot": [
+    520,
+    60
    ],
-   "z": 0
+   "z": -0.34,
+   "hidden": true,
+   "box": [
+    136,
+    -258,
+    901,
+    194
+   ]
+  },
+  {
+   "name": "netela_tail",
+   "file": "hero_netela_tail.png",
+   "parent": "torso",
+   "pivot": [
+    430,
+    530
+   ],
+   "z": -0.3,
+   "hidden": false,
+   "box": [
+    258,
+    508,
+    449,
+    998
+   ]
+  },
+  {
+   "name": "arm_back",
+   "file": "hero_arm_back.png",
+   "parent": "torso",
+   "pivot": [
+    622,
+    540
+   ],
+   "z": -0.24,
+   "hidden": false,
+   "box": [
+    550,
+    502,
+    669,
+    744
+   ]
+  },
+  {
+   "name": "hand_back_relax",
+   "file": "hero_hand_back_relax.png",
+   "parent": "fore_back",
+   "pivot": [
+    596,
+    810
+   ],
+   "z": -0.238,
+   "hidden": false,
+   "box": [
+    560,
+    784,
+    632,
+    935
+   ]
+  },
+  {
+   "name": "hand_back_fist",
+   "file": "hero_hand_back_fist.png",
+   "parent": "fore_back",
+   "pivot": [
+    596,
+    810
+   ],
+   "z": -0.238,
+   "hidden": true,
+   "box": [
+    557,
+    784,
+    632,
+    912
+   ]
+  },
+  {
+   "name": "hand_back_open",
+   "file": "hero_hand_back_open.png",
+   "parent": "fore_back",
+   "pivot": [
+    596,
+    810
+   ],
+   "z": -0.238,
+   "hidden": true,
+   "box": [
+    534,
+    784,
+    653,
+    947
+   ]
+  },
+  {
+   "name": "fore_back",
+   "file": "hero_fore_back.png",
+   "parent": "arm_back",
+   "pivot": [
+    604,
+    694
+   ],
+   "z": -0.236,
+   "hidden": false,
+   "box": [
+    540,
+    645,
+    655,
+    840
+   ]
+  },
+  {
+   "name": "leg_back",
+   "file": "hero_leg_back.png",
+   "parent": "hip_back",
+   "pivot": [
+    566,
+    1185
+   ],
+   "z": -0.12,
+   "hidden": false,
+   "box": [
+    512,
+    1074,
+    620,
+    1406
+   ]
+  },
+  {
+   "name": "foot_back",
+   "file": "hero_foot_back.png",
+   "parent": "leg_back",
+   "pivot": [
+    568,
+    1366
+   ],
+   "z": -0.118,
+   "hidden": false,
+   "box": [
+    514,
+    1327,
+    692,
+    1456
+   ]
+  },
+  {
+   "name": "leg_front",
+   "file": "hero_leg_front.png",
+   "parent": "hip_front",
+   "pivot": [
+    428,
+    1185
+   ],
+   "z": -0.06,
+   "hidden": false,
+   "box": [
+    374,
+    1075,
+    483,
+    1406
+   ]
+  },
+  {
+   "name": "foot_front",
+   "file": "hero_foot_front.png",
+   "parent": "leg_front",
+   "pivot": [
+    430,
+    1366
+   ],
+   "z": -0.058,
+   "hidden": false,
+   "box": [
+    376,
+    1327,
+    553,
+    1457
+   ]
+  },
+  {
+   "name": "torso",
+   "file": "hero_torso.png",
+   "parent": "body",
+   "pivot": [
+    520,
+    728
+   ],
+   "z": 0,
+   "hidden": false,
+   "box": [
+    395,
+    476,
+    655,
+    745
+   ]
+  },
+  {
+   "name": "skirt",
+   "file": "hero_skirt.png",
+   "parent": "body",
+   "pivot": [
+    520,
+    728
+   ],
+   "z": 0.01,
+   "hidden": false,
+   "box": [
+    293,
+    698,
+    752,
+    1238
+   ]
   },
   {
    "name": "arm_front",
    "file": "hero_arm_front.png",
-   "parent": "body",
+   "parent": "torso",
    "pivot": [
     430,
     568
    ],
-   "z": 0.12
+   "z": 0.12,
+   "hidden": false,
+   "box": [
+    360,
+    520,
+    478,
+    762
+   ]
+  },
+  {
+   "name": "hand_front_relax",
+   "file": "hero_hand_front_relax.png",
+   "parent": "fore_front",
+   "pivot": [
+    406,
+    828
+   ],
+   "z": 0.122,
+   "hidden": false,
+   "box": [
+    370,
+    802,
+    442,
+    953
+   ]
+  },
+  {
+   "name": "hand_front_fist",
+   "file": "hero_hand_front_fist.png",
+   "parent": "fore_front",
+   "pivot": [
+    406,
+    828
+   ],
+   "z": 0.122,
+   "hidden": true,
+   "box": [
+    367,
+    802,
+    442,
+    930
+   ]
+  },
+  {
+   "name": "hand_front_open",
+   "file": "hero_hand_front_open.png",
+   "parent": "fore_front",
+   "pivot": [
+    406,
+    828
+   ],
+   "z": 0.122,
+   "hidden": true,
+   "box": [
+    344,
+    802,
+    463,
+    965
+   ]
+  },
+  {
+   "name": "fore_front",
+   "file": "hero_fore_front.png",
+   "parent": "arm_front",
+   "pivot": [
+    414,
+    712
+   ],
+   "z": 0.124,
+   "hidden": false,
+   "box": [
+    350,
+    663,
+    465,
+    858
+   ]
   },
   {
    "name": "hair_puff",
@@ -75,67 +355,252 @@
     380,
     350
    ],
-   "z": 0.02
+   "z": 0.02,
+   "hidden": false,
+   "box": [
+    188,
+    218,
+    459,
+    497
+   ]
   },
   {
    "name": "head",
    "file": "hero_head.png",
-   "parent": "body",
+   "parent": "torso",
    "pivot": [
     536,
     480
    ],
-   "z": 0.06
+   "z": 0.06,
+   "hidden": false,
+   "box": [
+    316,
+    51,
+    702,
+    522
+   ]
   },
   {
    "name": "eyes",
    "file": "hero_eyes.png",
-   "parent": "head",
+   "parent": "face",
    "pivot": [
     560,
     305
    ],
-   "z": 0.07
+   "z": 0.07,
+   "hidden": false,
+   "box": [
+    426,
+    266,
+    677,
+    341
+   ]
   },
   {
    "name": "pupils",
    "file": "hero_pupils.png",
-   "parent": "head",
+   "parent": "face",
    "pivot": [
     560,
     305
    ],
-   "z": 0.075
+   "z": 0.075,
+   "hidden": false,
+   "box": [
+    489,
+    267,
+    669,
+    335
+   ]
   },
   {
    "name": "features",
    "file": "hero_features.png",
-   "parent": "head",
+   "parent": "face",
    "pivot": [
     560,
     305
    ],
-   "z": 0.08
+   "z": 0.08,
+   "hidden": false,
+   "box": [
+    401,
+    244,
+    684,
+    379
+   ]
   },
   {
    "name": "lids",
    "file": "hero_lids.png",
-   "parent": "head",
+   "parent": "face",
    "pivot": [
     560,
     305
    ],
-   "z": 0.085
+   "z": 0.085,
+   "hidden": true,
+   "box": [
+    415,
+    262,
+    683,
+    353
+   ]
+  },
+  {
+   "name": "lids_happy",
+   "file": "hero_lids_happy.png",
+   "parent": "face",
+   "pivot": [
+    560,
+    305
+   ],
+   "z": 0.085,
+   "hidden": true,
+   "box": [
+    419,
+    262,
+    681,
+    343
+   ]
+  },
+  {
+   "name": "brow_near",
+   "file": "hero_brow_near.png",
+   "parent": "face",
+   "pivot": [
+    500,
+    230
+   ],
+   "z": 0.087,
+   "hidden": false,
+   "box": [
+    427,
+    210,
+    565,
+    253
+   ]
+  },
+  {
+   "name": "brow_far",
+   "file": "hero_brow_far.png",
+   "parent": "face",
+   "pivot": [
+    645,
+    232
+   ],
+   "z": 0.087,
+   "hidden": false,
+   "box": [
+    609,
+    217,
+    679,
+    245
+   ]
+  },
+  {
+   "name": "mouth_smile",
+   "file": "hero_mouth_smile.png",
+   "parent": "face",
+   "pivot": [
+    594,
+    408
+   ],
+   "z": 0.087,
+   "hidden": false,
+   "box": [
+    535,
+    385,
+    639,
+    435
+   ]
+  },
+  {
+   "name": "mouth_grin",
+   "file": "hero_mouth_grin.png",
+   "parent": "face",
+   "pivot": [
+    594,
+    408
+   ],
+   "z": 0.087,
+   "hidden": true,
+   "box": [
+    533,
+    381,
+    643,
+    438
+   ]
+  },
+  {
+   "name": "mouth_oh",
+   "file": "hero_mouth_oh.png",
+   "parent": "face",
+   "pivot": [
+    594,
+    408
+   ],
+   "z": 0.087,
+   "hidden": true,
+   "box": [
+    576,
+    384,
+    617,
+    433
+   ]
+  },
+  {
+   "name": "mouth_worry",
+   "file": "hero_mouth_worry.png",
+   "parent": "face",
+   "pivot": [
+    594,
+    408
+   ],
+   "z": 0.087,
+   "hidden": true,
+   "box": [
+    553,
+    399,
+    634,
+    432
+   ]
+  },
+  {
+   "name": "mouth_strain",
+   "file": "hero_mouth_strain.png",
+   "parent": "face",
+   "pivot": [
+    594,
+    408
+   ],
+   "z": 0.087,
+   "hidden": true,
+   "box": [
+    549,
+    389,
+    642,
+    425
+   ]
   },
   {
    "name": "netela",
    "file": "hero_netela.png",
-   "parent": "body",
+   "parent": "torso",
    "pivot": [
     520,
     520
    ],
-   "z": 0.14
+   "z": 0.14,
+   "hidden": false,
+   "box": [
+    364,
+    467,
+    670,
+    639
+   ]
   },
   {
    "name": "braid",
@@ -145,7 +610,56 @@
     374,
     366
    ],
-   "z": 0.2
+   "z": 0.2,
+   "hidden": false,
+   "box": [
+    335,
+    345,
+    414,
+    642
+   ]
+  }
+ ],
+ "marks": [
+  {
+   "name": "mark_bang",
+   "file": "hero_mark_bang.png",
+   "box": [
+    39,
+    3,
+    128,
+    153
+   ]
+  },
+  {
+   "name": "mark_sweat",
+   "file": "hero_mark_sweat.png",
+   "box": [
+    22,
+    0,
+    142,
+    120
+   ]
+  },
+  {
+   "name": "mark_note",
+   "file": "hero_mark_note.png",
+   "box": [
+    14,
+    22,
+    122,
+    154
+   ]
+  },
+  {
+   "name": "mark_heart",
+   "file": "hero_mark_heart.png",
+   "box": [
+    16,
+    23,
+    145,
+    147
+   ]
   }
  ]
 }

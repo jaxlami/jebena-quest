@@ -2,8 +2,8 @@
 
     python3 game/build_art.py
 
-- art/renders/hero/ (delene av helten, rig.json og jebenaen) beskjæres til det
-  som er tegnet, og målene lagres i game/art/hero_rig.js.
+- art/renders/hero/ (delene av helten, jebenaen og brettet) lagres som WebP, og
+  målene samles i game/art/hero_rig.js.
 - art/renders/kitchen/<navn>.png krympes ved behov og tas i bruk i stedet for
   den midlertidige formen med samme navn (se tabellen i game/README.md).
 """
@@ -23,19 +23,22 @@ def hero():
         print("Fant ikke", src, "- beholder helten som ligger i game/art")
         return
     rig = json.loads((src / "rig.json").read_text(encoding="utf-8"))
-    width, height = rig["canvas"]
-    for part in rig["parts"]:
-        img = Image.open(src / part["file"]).convert("RGBA")
-        x0, y0, x1, y1 = img.getchannel("A").getbbox()
-        box = [max(0, x0 - 2), max(0, y0 - 2), min(width, x1 + 2), min(height, y1 + 2)]
-        img.crop(box).save(OUT / part["file"])
-        part["box"] = box
-    for name in ("jebena.png", "jebena_glow.png"):
-        Image.open(src / name).convert("RGBA").save(OUT / name)
-    rig["jebena"] = json.loads((src / "jebena.json").read_text(encoding="utf-8"))
+
+    def pack(name):
+        out = f"{Path(name).stem}.webp"
+        Image.open(src / name).convert("RGBA").save(OUT / out, quality=90, method=4)
+        return out
+    for old in OUT.glob("hero_*.png"):
+        old.unlink()
+    for part in rig["parts"] + rig["marks"]:
+        part["file"] = pack(part["file"])
+    for name in ("jebena", "jebena_glow", "tray", "coffee"):
+        pack(f"{name}.png")
+    for name in ("jebena", "tray"):
+        rig[name] = json.loads((src / f"{name}.json").read_text(encoding="utf-8"))
     (OUT / "hero_rig.js").write_text(
         "// Laget av build_art.py: delene av helten, bakerst til forrest.\n"
-        f"window.HERO_RIG = {json.dumps(rig, ensure_ascii=False, indent=1)};\n", encoding="utf-8")
+        f"window.HERO_RIG = {json.dumps(rig, ensure_ascii=False)};\n", encoding="utf-8")
 
 
 def kitchen():
