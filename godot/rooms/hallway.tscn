@@ -1,0 +1,398 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/hallway.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/paint.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/block.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/halo.gd" id="4"]
+[ext_resource type="Texture2D" path="res://art/hallway_outside.webp" id="5"]
+[ext_resource type="Texture2D" path="res://art/hallway_livingroom.webp" id="6"]
+[ext_resource type="Texture2D" path="res://art/hallway_background.webp" id="7"]
+[ext_resource type="Texture2D" path="res://art/hallway_frontdoor.webp" id="8"]
+[ext_resource type="Texture2D" path="res://art/hallway_floor.webp" id="9"]
+[ext_resource type="Texture2D" path="res://art/hallway_rug.webp" id="10"]
+[ext_resource type="Texture2D" path="res://art/hallway_puddle.webp" id="11"]
+[ext_resource type="Texture2D" path="res://art/hallway_doormat.webp" id="12"]
+[ext_resource type="Texture2D" path="res://art/hallway_snowdrift.webp" id="13"]
+[ext_resource type="Texture2D" path="res://art/hallway_curtain.webp" id="14"]
+[ext_resource type="Texture2D" path="res://art/hallway_radiator.webp" id="15"]
+[ext_resource type="Texture2D" path="res://art/hallway_skis.webp" id="16"]
+[ext_resource type="Texture2D" path="res://art/hallway_pegrail.webp" id="17"]
+[ext_resource type="Texture2D" path="res://art/hallway_coat_wool.webp" id="18"]
+[ext_resource type="Texture2D" path="res://art/hallway_raincoat.webp" id="19"]
+[ext_resource type="Texture2D" path="res://art/hallway_puffer.webp" id="20"]
+[ext_resource type="Texture2D" path="res://art/hallway_netela.webp" id="21"]
+[ext_resource type="Texture2D" path="res://art/hallway_snowsuit.webp" id="22"]
+[ext_resource type="Texture2D" path="res://art/hallway_hatshelf.webp" id="23"]
+[ext_resource type="Texture2D" path="res://art/hallway_scarf.webp" id="24"]
+[ext_resource type="Texture2D" path="res://art/hallway_blanket.webp" id="25"]
+[ext_resource type="Texture2D" path="res://art/hallway_furhat.webp" id="26"]
+[ext_resource type="Texture2D" path="res://art/hallway_beanie.webp" id="27"]
+[ext_resource type="Texture2D" path="res://art/hallway_basket.webp" id="28"]
+[ext_resource type="Texture2D" path="res://art/hallway_dresser.webp" id="29"]
+[ext_resource type="Texture2D" path="res://art/hallway_bowl.webp" id="30"]
+[ext_resource type="Texture2D" path="res://art/hallway_lantern.webp" id="31"]
+[ext_resource type="Texture2D" path="res://art/hallway_lamp.webp" id="32"]
+[ext_resource type="Texture2D" path="res://art/hallway_slippers.webp" id="33"]
+[ext_resource type="Texture2D" path="res://art/hallway_draftsnake.webp" id="34"]
+[ext_resource type="Texture2D" path="res://art/hallway_boot_red.webp" id="35"]
+[ext_resource type="Texture2D" path="res://art/hallway_boot_felt.webp" id="36"]
+[ext_resource type="Texture2D" path="res://art/hallway_boot_beans.webp" id="37"]
+[ext_resource type="Texture2D" path="res://art/hallway_boot_fur.webp" id="38"]
+[ext_resource type="Texture2D" path="res://art/hallway_fg_sleeve.webp" id="39"]
+[ext_resource type="Texture2D" path="res://art/hallway_fg_boot.webp" id="40"]
+
+[node name="Hallway" type="Node3D"]
+script = ExtResource("1")
+
+[node name="outside" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 15, -24)
+script = ExtResource("2")
+picture = ExtResource("5")
+size = Vector2(62, 44)
+order = -100
+self_light = 0.3
+
+[node name="livingroom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 10, -14)
+script = ExtResource("2")
+picture = ExtResource("6")
+size = Vector2(30, 28)
+order = -97
+self_light = 0.3
+
+[node name="background" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 23, -7)
+script = ExtResource("2")
+picture = ExtResource("7")
+size = Vector2(100, 46)
+order = -90
+
+[node name="frontdoor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 12.3, -7.2)
+script = ExtResource("2")
+picture = ExtResource("8")
+size = Vector2(10.8, 19.4)
+order = -94
+self_light = 0.3
+
+[node name="floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 9.5)
+script = ExtResource("2")
+picture = ExtResource("9")
+size = Vector2(100, 33)
+order = -89
+flat = true
+
+[node name="rug" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.02, 2.5)
+script = ExtResource("2")
+picture = ExtResource("10")
+size = Vector2(28, 7)
+order = -87
+flat = true
+
+[node name="puddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0.03, 2.6)
+script = ExtResource("2")
+picture = ExtResource("11")
+size = Vector2(23, 12.4)
+order = -86
+flat = true
+
+[node name="doormat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 0.02, -3.1)
+script = ExtResource("2")
+picture = ExtResource("12")
+size = Vector2(11, 5)
+order = -87
+flat = true
+
+[node name="snowdrift" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.1, 0.7, -6.6)
+script = ExtResource("2")
+picture = ExtResource("13")
+size = Vector2(11, 1.4)
+order = -79
+casts_shadow = true
+
+[node name="curtain" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 11.1, -6.4)
+script = ExtResource("2")
+picture = ExtResource("14")
+size = Vector2(6, 22)
+order = -78
+casts_shadow = true
+
+[node name="radiator" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.5, 4.2, -6)
+script = ExtResource("2")
+picture = ExtResource("15")
+size = Vector2(9, 6.4)
+order = -77
+casts_shadow = true
+
+[node name="skis" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.3, 9, -5.2)
+script = ExtResource("2")
+picture = ExtResource("16")
+size = Vector2(6.2, 18)
+order = -75
+casts_shadow = true
+
+[node name="pegrail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 18.55, -6.7)
+script = ExtResource("2")
+picture = ExtResource("17")
+size = Vector2(26, 1.5)
+order = -79
+casts_shadow = true
+
+[node name="coat_wool" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.2, 18.4, -6)
+script = ExtResource("2")
+picture = ExtResource("18")
+size = Vector2(8, 15)
+order = -77
+swing = true
+casts_shadow = true
+
+[node name="raincoat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.9, 18.4, -6)
+script = ExtResource("2")
+picture = ExtResource("19")
+size = Vector2(7.4, 13)
+order = -77
+swing = true
+casts_shadow = true
+
+[node name="puffer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.7, 18.4, -5.4)
+script = ExtResource("2")
+picture = ExtResource("20")
+size = Vector2(9, 10.6)
+order = -75
+swing = true
+casts_shadow = true
+
+[node name="netela" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.2, 18.3, -4.8)
+script = ExtResource("2")
+picture = ExtResource("21")
+size = Vector2(5.2, 14)
+order = -73
+swing = true
+casts_shadow = true
+
+[node name="snowsuit" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.5, 18.4, -4.9)
+script = ExtResource("2")
+picture = ExtResource("22")
+size = Vector2(6.6, 12)
+order = -74
+swing = true
+casts_shadow = true
+
+[node name="hatshelf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 20.9, -3.6)
+script = ExtResource("2")
+picture = ExtResource("23")
+size = Vector2(26, 1.8)
+order = -70
+casts_shadow = true
+
+[node name="scarf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.85, 21.6, -3.4)
+script = ExtResource("2")
+picture = ExtResource("24")
+size = Vector2(2.5, 16)
+order = -69
+swing = true
+casts_shadow = true
+
+[node name="blanket" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.75, 23.05, -5)
+script = ExtResource("2")
+picture = ExtResource("25")
+size = Vector2(5.5, 2.5)
+order = -74
+casts_shadow = true
+
+[node name="furhat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.7, 23.3, -5)
+script = ExtResource("2")
+picture = ExtResource("26")
+size = Vector2(4.2, 3)
+order = -74
+casts_shadow = true
+
+[node name="beanie" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.7, 24.05, -5)
+script = ExtResource("2")
+picture = ExtResource("27")
+size = Vector2(3.4, 4.5)
+order = -74
+casts_shadow = true
+
+[node name="basket" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.6, 23.95, -5)
+script = ExtResource("2")
+picture = ExtResource("28")
+size = Vector2(4.4, 4.3)
+order = -74
+casts_shadow = true
+
+[node name="dresser" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 4.3, -3.8)
+script = ExtResource("2")
+picture = ExtResource("29")
+size = Vector2(12, 8.6)
+order = -70
+casts_shadow = true
+
+[node name="bowl" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 9.75, -4.6)
+script = ExtResource("2")
+picture = ExtResource("30")
+size = Vector2(3, 2.3)
+order = -73
+casts_shadow = true
+
+[node name="lantern" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.1, 10.9, -4.6)
+script = ExtResource("2")
+picture = ExtResource("31")
+size = Vector2(2.2, 4.6)
+order = -73
+casts_shadow = true
+
+[node name="lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 31.5, -2)
+script = ExtResource("2")
+picture = ExtResource("32")
+size = Vector2(6, 12)
+order = -65
+swing = true
+casts_shadow = true
+
+[node name="slippers" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.65, 0.6, -1.6)
+script = ExtResource("2")
+picture = ExtResource("33")
+size = Vector2(4.1, 1.2)
+order = -64
+casts_shadow = true
+
+[node name="draftsnake" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.9, 0.8, -3.4)
+script = ExtResource("2")
+picture = ExtResource("34")
+size = Vector2(9, 1.6)
+order = -69
+casts_shadow = true
+
+[node name="boot_red" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.2, 1.5, 2.4)
+script = ExtResource("2")
+picture = ExtResource("35")
+size = Vector2(3.6, 3)
+order = -52
+casts_shadow = true
+
+[node name="boot_felt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 1.95, 2.4)
+script = ExtResource("2")
+picture = ExtResource("36")
+size = Vector2(3.6, 3.9)
+order = -52
+casts_shadow = true
+
+[node name="boot_beans" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 2.75, 2.4)
+script = ExtResource("2")
+picture = ExtResource("37")
+size = Vector2(3.6, 5.5)
+order = -52
+casts_shadow = true
+
+[node name="boot_fur" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.4, 1.8, 2.4)
+script = ExtResource("2")
+picture = ExtResource("38")
+size = Vector2(3.6, 3.6)
+order = -52
+casts_shadow = true
+
+[node name="fg_sleeve" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 34.6, 11)
+script = ExtResource("2")
+picture = ExtResource("39")
+size = Vector2(9, 15)
+order = 110
+swing = true
+foreground = true
+
+[node name="fg_boot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3.1, 11)
+script = ExtResource("2")
+picture = ExtResource("40")
+size = Vector2(7, 7)
+order = 110
+foreground = true
+
+[node name="dresser_box" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 4.725, -5.375)
+script = ExtResource("3")
+size = Vector3(11.6, 7.65, 3.05)
+top_color = Color(0.8235, 0.6039, 0.3686, 1)
+side_color = Color(0.3529, 0.1725, 0.1098, 1)
+
+[node name="hatshelf_box" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 21.375, -5.275)
+script = ExtResource("3")
+size = Vector3(25.9, 0.75, 3.25)
+top_color = Color(0.8118, 0.5725, 0.3451, 1)
+side_color = Color(0.3569, 0.1882, 0.1255, 1)
+
+[node name="lamp_light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 19.6, -1.2)
+script = ExtResource("4")
+light_color = Color(1, 0.7843, 0.451, 1)
+light_energy = 0.288
+omni_range = 26
+omni_attenuation = 0.8
+glow_size = 17
+glow = 0.34
+flicker = 0.08
+
+[node name="lantern_light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.1, 10.6, -3.4)
+script = ExtResource("4")
+light_color = Color(1, 0.6824, 0.3333, 1)
+light_energy = 0.288
+omni_range = 13
+omni_attenuation = 0.8
+glow_size = 9
+glow = 0.42
+flicker = 0.2
+
+[node name="door_light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 12, -2)
+script = ExtResource("4")
+light_color = Color(0.4902, 0.6902, 0.9412, 1)
+light_energy = 0.396
+omni_range = 22
+omni_attenuation = 0.8
+glow_size = 0.1
+glow = 0
+flicker = 0
+
+[node name="water_light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 5, 1)
+script = ExtResource("4")
+light_color = Color(0.498, 0.6235, 0.8157, 1)
+light_energy = 0.126
+omni_range = 14
+omni_attenuation = 0.8
+glow_size = 0.1
+glow = 0
+flicker = 0
