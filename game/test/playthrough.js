@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), shots = process.argv[2];
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp' };
 const assert = (ok, msg) => { if (!ok) throw new Error('FEIL: ' + msg); console.log('ok:', msg); };
 
 (async () => {

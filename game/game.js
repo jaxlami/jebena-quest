@@ -154,7 +154,7 @@ const loader = new THREE.TextureLoader(), cache = {};
 function texture(name, w, h, ppu) {
   if (cache[name]) return cache[name];
   let t;
-  if (READY.has(name)) t = loader.load(`art/${name}.png`);
+  if (READY.has(name)) t = loader.load(`art/${name}.webp`);
   else {
     const cv = document.createElement('canvas'); cv.width = Math.round(w * ppu); cv.height = Math.round(h * ppu);
     const c = cv.getContext('2d'); c.scale(cv.width / w, cv.height / h); PAINT[name](c, w, h); t = new THREE.CanvasTexture(cv);
@@ -169,7 +169,8 @@ function sprite(name, x, y, w, h, z, ppu = 56) {
 }
 // Boksen bak et bilde, så ting har ekte dybde når kameraet flytter seg.
 function box(x, y, w, h, zBack, zFront, topColor, sideColor) {
-  const side = new THREE.MeshBasicMaterial({ color: sideColor }), lid = new THREE.MeshBasicMaterial({ color: topColor });
+  const map = READY.has('kitchen_side') ? texture('kitchen_side') : null;
+  const side = new THREE.MeshBasicMaterial({ color: sideColor, map }), lid = new THREE.MeshBasicMaterial({ color: topColor, map });
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, zFront - zBack), [side, side, lid, side, side, side]);
   m.position.set(x + w / 2, y + h / 2, (zBack + zFront) / 2); scene.add(m); return m;
 }
@@ -206,8 +207,10 @@ function build() {
     d.front = sprite('kitchen_drawer', d.x, d.top - 2.4, d.w, 2.4, .1); d.front.renderOrder = -1;
     d.box = box(d.x, d.top - 2.4, d.w, 2.4, 0, 1, '#c98e58', '#6d3f25');
   });
+  decorate();
   loose = looseAt.map(([x, y]) => sprite('loose_bean', x - .7, y - .7, 1.4, 1.4, -1, 80));
   fg = [sprite('kitchen_foreground_left', 3, 0, 12, 4, 11, 40), sprite('kitchen_foreground_right', 66, 0, 7, 6.5, 11, 40)];
+  fg.push(...decor.filter(d => d.foreground).map(d => d.mesh));
   fg.forEach(m => m.renderOrder = 5);
   shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texture('shadow', 4, 1, 40), transparent: true, depthWrite: false })); scene.add(shadow);
   hero = new THREE.Group(); scene.add(hero);
@@ -218,6 +221,41 @@ function build() {
   hero.userData.back.children[0].renderOrder = 1; hero.userData.front.children[0].renderOrder = 1.1; hero.userData.body.children[0].renderOrder = 1.2;
   puffs = Array.from({ length: 48 }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texture('steam', 1, 1, 64), transparent: true, depthWrite: false })); m.renderOrder = 4; m.visible = false; scene.add(m); return m; });
   resize(); addEventListener('resize', resize);
+}
+// Pynt uten kollisjon, fra art/renders/kitchen/layers.json (se art/rooms/kitchen.py).
+let decor = [], glows = [], snow;
+function decorate() {
+  const room = window.ROOM_ART; if (!room) return;
+  decor = room.layers.filter(d => READY.has(d.name)).map(d => {
+    let m;
+    if (d.flat) { m = sprite(d.name, d.x, 0, d.w, d.h, 0); m.rotation.x = -Math.PI / 2; m.position.set(d.x + d.w / 2, d.y, d.z + d.h / 2); m.renderOrder = -8; }
+    else m = sprite(d.name, d.x, d.y, d.w, d.h, d.z);
+    // Utsikten males før veggen, som har et ekte hull der vinduet er.
+    if (d.z < -7) m.renderOrder = -12; else if (!d.flat) m.renderOrder = -9 + (d.z + 7) / 10;
+    if (d.swing) { m.geometry.translate(0, -d.h / 2, 0); m.position.y = d.y + d.h; }
+    return { ...d, mesh: m };
+  });
+  if (READY.has('kitchen_glow')) glows = room.glows.map(g => {
+    const m = sprite('kitchen_glow', g.x - g.d / 2, g.y - g.d / 2, g.d, g.d, g.z);
+    m.material = m.material.clone(); m.material.blending = THREE.AdditiveBlending; m.material.opacity = g.o; m.renderOrder = -.5; return { ...g, mesh: m };
+  });
+  // Snøfall mellom utsikten og veggen
+  const N = 220, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) pos.set([46 + Math.random() * 46, 8 + Math.random() * 36, -22 + Math.random() * 12], i * 3);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  snow = new THREE.Points(g, new THREE.PointsMaterial({ map: texture('steam', 1, 1, 64), color: '#f4f8fa', size: .55, transparent: true, depthWrite: false }));
+  snow.renderOrder = -11; scene.add(snow);
+}
+let wisps = 0;
+function liven(dt) {
+  if (calm) return;
+  const t = performance.now() / 1000;
+  decor.forEach(d => {
+    if (d.swing) d.mesh.rotation.z = Math.sin(t * .8 + d.x) * .018;
+    if (d.steam && (wisps += dt) > .28) { wisps = 0; steam.push({ x: d.x + d.steam[0] + (Math.random() - .5) * 2, y: d.y + d.steam[1], z: d.z + .1, vx: (Math.random() - .5) * .8, vy: 2.2, life: 2.2, slow: .55, size: 1.1 + Math.random() * .8, fade: .28 }); }
+  });
+  glows.forEach((g, i) => { g.mesh.material.opacity = g.o * (1 + .06 * Math.sin(t * 5 + i * 2) + .04 * Math.sin(t * 11.3 + i)); });
+  if (snow) { const a = snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (1.6 + i % 7 * .22); if (y < 8) y += 36; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * .7 + i) * dt * .5); } a.needsUpdate = true; }
 }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); camera = null; }
 
@@ -246,8 +284,9 @@ function draw(dt) {
   const bob = calm ? 0 : Math.sin(performance.now() / 350);
   loose.forEach((m, i) => { m.visible = !found[i]; m.position.y = looseAt[i][1] + bob * .15; });
   fg.forEach(m => m.material.opacity = ease(m.material.opacity, p.small ? .12 : 1, 6, dt));
-  steam = steam.filter(q => (q.life -= dt * 1.5) > 0);
-  puffs.forEach((m, i) => { const q = steam[i]; m.visible = !!q; if (q) { q.x += q.vx * dt; q.y += q.vy * dt; m.position.set(q.x, q.y, p.z + .5); m.scale.setScalar(q.size * (1.6 - q.life * .6)); m.material.opacity = q.life; } });
+  liven(dt);
+  steam = steam.filter(q => (q.life -= dt * (q.slow || 1.5)) > 0);
+  puffs.forEach((m, i) => { const q = steam[i]; m.visible = !!q; if (q) { q.x += q.vx * dt; q.y += q.vy * dt; m.position.set(q.x, q.y, q.z ?? p.z + .5); m.scale.setScalar(q.slow ? q.size * (3 - q.life) : q.size * (1.6 - q.life * .6)); m.material.opacity = q.slow ? q.fade * Math.min(1, q.life, (2.2 - q.life) * 3) : q.life; } });
 
   // Kameraet går tett på når hun er liten
   const wide = cam.aspect < 1.3 ? Math.min(1.5, 1.3 / cam.aspect) : 1;
@@ -330,6 +369,6 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 // Brukes av testen i game/test.
-window.jebena = { paused: false, keys, press, step: () => step(STEP), draw, state: () => ({ ...p, won, time, found: [...found], lid: lid.open, drawers: drawers.map(d => d.open) }) };
+window.jebena = { paused: false, keys, press, step: () => step(STEP), draw, set: (x, y, small) => Object.assign(p, { x, y, small, vx: 0, vy: 0, ground: true, zTo: y ? -2 : 5.5 }), state: () => ({ ...p, won, time, found: [...found], lid: lid.open, drawers: drawers.map(d => d.open) }) };
 if (ok) requestAnimationFrame(frame);
 }

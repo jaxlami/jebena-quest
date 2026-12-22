@@ -42,11 +42,14 @@ def kitchen():
     for src in sorted((RENDERS / "kitchen").glob("*.png")):
         img = Image.open(src).convert("RGBA")
         img.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
-        img.save(OUT / src.name)
+        img.save(OUT / f"{src.stem}.webp", quality=88, method=4)
         ready.append(src.stem)
+    layers = RENDERS / "kitchen/layers.json"
+    room = json.loads(layers.read_text(encoding="utf-8")) if layers.exists() else None
     (OUT / "manifest.js").write_text(
         "// Laget av build_art.py: kjøkkenbilder som er ferdige.\n"
-        f"window.READY_ART = {json.dumps(ready)};\n", encoding="utf-8")
+        f"window.READY_ART = {json.dumps(ready)};\n"
+        f"window.ROOM_ART = {json.dumps(room)};\n", encoding="utf-8")
     print("Kjøkkenbilder i bruk:", ready or "ingen ennå")
 
 
