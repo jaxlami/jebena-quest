@@ -12,7 +12,7 @@ Hun har bestemorens magiske jebena, en kaffekanne av leire. Med kraften fra den 
 
 Spillet skal se ut som et malt papirteater: flate, håndmalte figurer i et rom med ekte dybde (2,5D). Stilen blander japansk og kinesisk tusjmaling med etiopisk kirkekunst.
 
-Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjøres i Google Colab. Vi bruker ikke AI-genererte bilder. Vi er helt i starten: ideen er på plass, men verken grafikk eller spillkode er laget ennå.
+Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjøres i Google Colab. Vi bruker ikke AI-genererte bilder. Vi er i starten: første versjon av helten er godkjent, og kjøkkenet kan spilles som en demo med midlertidige former.
 
 ## Til deg som leser (ChatGPT, Gemini, Codex eller andre)
 
@@ -39,13 +39,13 @@ Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjø
 - **Tyven** er en skjære. Andre muligheter er en mus i veggen eller en lillebror som ville leke.
 - **Slik lages grafikken:** Python-skript bygger figurene og rommene og lagrer dem som flate utklipp med gjennomsiktig bakgrunn.
 - **Mapper i repoet:** Colab-notatboken i `art/colab`, Blender-skriptene i `art/blender` og de ferdige bildene i `art/renders`.
-- **Spillmotor:** Godot, med PC først. Alternativet er en enkel versjon i nettleseren.
+- **Spillmotor:** nettleseren med Three.js, som i demoen. Den åpnes fra en lenke uten installasjon og er lett for maskinen. Godot er alternativet.
 - **Barnerommet** venter til de tre andre rommene fungerer.
 - **Bevegelse:** hun går bare til sidene, opp og ned, i ett spillag. Kameraet går tett på når hun krymper.
 - **Stor** kan hun dra ut skuffer, flytte ting og løfte lokk. **Liten** kan hun klatre, krype inn i sprekker, sprette på injera og sveve på røkelsesrøyk med netelaen.
 - **Plass:** hun kan bare vokse der det er plass til henne.
 - **Varme:** jebenaen damper ikke i kulda, så hun kan ikke vokse i trekken eller i snøen.
-- **Kjøkkenet:** hun drar ut skuffene som en trapp, krymper og spretter på injera opp til bønnene på øverste hylle.
+- **Kjøkkenet (slik det er i demoen):** hun drar ut to skuffer som en trapp, krymper for å komme under skapet, vokser og løfter lokket av injeraen, krymper igjen og spretter opp til hyllene. Bønnene ligger oppå skapet.
 - **Stua:** hun svever på røkelsesrøyken opp til et hull i mesoben og klatrer ned til bønnene.
 - **Gangen:** hun setter støvler på rekke over smeltevannet, hopper over dem som liten og kryper ut under døra.
 - **Verandaen:** varmen fra en lykt får jebenaen til å dampe igjen. Hun vokser og tar tilbake posen med bønner.
@@ -69,8 +69,8 @@ Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjø
 | Steg | Status |
 |---|---|
 | Spillkonsept | Første versjon er skrevet |
-| 1. Finn stilen: lag helten og kjøkkenet med kode | **Her er vi.** Utseendet er beskrevet, ingenting er laget ennå |
-| 2. Test kjøkkenet med enkle former i 2,5D | Ikke startet |
+| 1. Finn stilen: lag helten og kjøkkenet med kode | **Her er vi.** Første versjon av helten er godkjent. Kjøkkengrafikken gjenstår |
+| 2. Test kjøkkenet med enkle former i 2,5D | **Her er vi.** Spillbar demo er laget og venter på at Eyob prøver den. Koden ligger i `game/` |
 | 3. Sett inn grafikken i kjøkkenet | Ikke startet |
 | 4. Lag stua og gangen | Ikke startet |
 | 5. Lag verandaen og slutten | Ikke startet |
@@ -80,14 +80,14 @@ Rekkefølgen på stegene er et forslag.
 
 ### Neste steg
 
-Helten lages først, og så kjøkkenet. Steg 1 er ferdig når Eyob er fornøyd og de to ser ut som de hører til samme spill.
+Eyob prøver demoen av kjøkkenet. Samtidig lages kjøkkengrafikken med de navnene og målene som står i `game/README.md`, så bildene kan settes rett inn. Steg 1 er ferdig når Eyob er fornøyd og helten og kjøkkenet ser ut som de hører til samme spill.
 
 ### Grafikk
 
 | Nr. | Hva | Status |
 |---|---|---|
-| 1 | Helten | Ikke laget |
-| 2 | Kjøkkenet | Ikke laget |
+| 1 | Helten | Første versjon er godkjent |
+| 2 | Kjøkkenet | Ikke laget. Demoen bruker midlertidige former |
 
 ## Hvem gjør hva
 
@@ -130,3 +130,4 @@ Kjøkkenet ses av en som er liten som en kaffekopp, så alt virker gigantisk. Br
 - **22.12.2026:** Filen starter nå med en enkel beskrivelse av spillet, skrevet for både ChatGPT og Gemini.
 - **22.12.2026:** Eyob har bestemt at grafikken lages med kode, i Blender eller noe lignende, og ikke med AI-genererte bilder. Bildepromptene er tatt ut og erstattet med beskrivelser av utseendet.
 - **22.12.2026:** Eyob har bestemt at ChatGPT skriver Blender-koden, og at den kjøres i Google Colab. Gemini lager ikke grafikken.
+- **22.12.2026:** Eyob har godkjent første versjon av helten. En spillbar demo av kjøkkenet er laget med midlertidige former.
