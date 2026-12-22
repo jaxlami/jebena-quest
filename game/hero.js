@@ -275,6 +275,9 @@ function makeHero(THREE, loader, RIG, height, path = 'art/') {
     bend('netela_tail', swing.netela_tail.a * -1.9 + 4 * sway, 0, S.t * 3 + S.phase, 4 + 7 * S.run);
     bend('braid', swing.braid.a * -.9, 0, S.t * 2, 1.5);
 
+    // Som liten har hun litt større hode, så uttrykkene synes selv når hun er bitte liten
+    now.big = mix(now.big || 1, small ? 1.2 : 1, 1 - Math.exp(-9 * dt)); bone.head.scale.set(now.big, now.big, 1);
+
     // Ansiktet
     bone.face.position.x += L[2] * PX; bone.pupils.position.x += (L[0] - 2) * PX * .8; bone.pupils.position.y += L[1] * PX * .55;
     bone.brow_near.position.y += L[3] * PX; bone.brow_far.position.y += L[4] * PX; bone.brow_near.rotation.z = L[3] < 0 ? L[3] * 1.6 * rad : 0; bone.brow_far.rotation.z = L[4] < 0 ? -L[4] * 1.6 * rad : 0;
