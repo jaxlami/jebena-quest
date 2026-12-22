@@ -1,0 +1,151 @@
+{
+ "canvas": [
+  1000,
+  1500
+ ],
+ "ground_y": 1450,
+ "center_x": 520,
+ "faces": "right",
+ "parts": [
+  {
+   "name": "netela_tail",
+   "file": "hero_netela_tail.png",
+   "parent": "body",
+   "pivot": [
+    430,
+    530
+   ],
+   "z": -0.3
+  },
+  {
+   "name": "arm_back",
+   "file": "hero_arm_back.png",
+   "parent": "body",
+   "pivot": [
+    622,
+    540
+   ],
+   "z": -0.24
+  },
+  {
+   "name": "leg_back",
+   "file": "hero_leg_back.png",
+   "parent": "root",
+   "pivot": [
+    566,
+    1080
+   ],
+   "z": -0.12
+  },
+  {
+   "name": "leg_front",
+   "file": "hero_leg_front.png",
+   "parent": "root",
+   "pivot": [
+    428,
+    1080
+   ],
+   "z": -0.06
+  },
+  {
+   "name": "body",
+   "file": "hero_body.png",
+   "parent": "root",
+   "pivot": [
+    520,
+    1080
+   ],
+   "z": 0
+  },
+  {
+   "name": "arm_front",
+   "file": "hero_arm_front.png",
+   "parent": "body",
+   "pivot": [
+    430,
+    568
+   ],
+   "z": 0.12
+  },
+  {
+   "name": "hair_puff",
+   "file": "hero_hair_puff.png",
+   "parent": "head",
+   "pivot": [
+    380,
+    350
+   ],
+   "z": 0.02
+  },
+  {
+   "name": "head",
+   "file": "hero_head.png",
+   "parent": "body",
+   "pivot": [
+    536,
+    480
+   ],
+   "z": 0.06
+  },
+  {
+   "name": "eyes",
+   "file": "hero_eyes.png",
+   "parent": "head",
+   "pivot": [
+    560,
+    305
+   ],
+   "z": 0.07
+  },
+  {
+   "name": "pupils",
+   "file": "hero_pupils.png",
+   "parent": "head",
+   "pivot": [
+    560,
+    305
+   ],
+   "z": 0.075
+  },
+  {
+   "name": "features",
+   "file": "hero_features.png",
+   "parent": "head",
+   "pivot": [
+    560,
+    305
+   ],
+   "z": 0.08
+  },
+  {
+   "name": "lids",
+   "file": "hero_lids.png",
+   "parent": "head",
+   "pivot": [
+    560,
+    305
+   ],
+   "z": 0.085
+  },
+  {
+   "name": "netela",
+   "file": "hero_netela.png",
+   "parent": "body",
+   "pivot": [
+    520,
+    520
+   ],
+   "z": 0.14
+  },
+  {
+   "name": "braid",
+   "file": "hero_braid.png",
+   "parent": "head",
+   "pivot": [
+    374,
+    366
+   ],
+   "z": 0.2
+  }
+ ]
+}
