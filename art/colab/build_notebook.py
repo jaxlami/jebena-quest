@@ -23,22 +23,27 @@ def cell(kind, text):
 
 
 cell("markdown", """
-    # Jebena Quest · helten, første stilforsøk
+    # Jebena Quest · helten, ny tegning
+
+    Åpne denne notatboken i din vanlige, eksterne nettleser. Hvis Codex åpner
+    lenken internt, bruk appens valg for å åpne lenken eksternt, eller kopier
+    adressen til nettleseren. En notatboklenke kan ikke styre dette appvalget.
 
     **Velg Kjøretid → Kjør alle (Runtime → Run all). Du trenger ikke endre koden.**
     Vanlig CPU-kjøretid er nok; ingen GPU, skjerm eller GitHub-innlogging trengs.
 
     Notatboken installerer Blender fra Linux-distribusjonens signerte pakkearkiv ved behov,
     bygger figuren kun med Python og viser først en liten test (384 × 576), deretter
-    ferdig PNG (1024 × 1536). Begge har ekte gjennomsiktig bakgrunn. En lys flate
+    ferdig PNG (2048 × 3072). Begge har ekte gjennomsiktig bakgrunn. En lys flate
     brukes bare ved visning her, og blir ikke en del av PNG-filene.
 
     Til slutt får du en nedlastbar ZIP med bildene, Blender-skriptet, en redigerbar
     Blender-scene og kjørelogger. Nettleseren kan be om tillatelse til nedlasting.
     En egen nedlastingsknapp lar deg prøve igjen ved behov.
 
-    Ingen AI-genererte bilder eller eksterne teksturer brukes. Dette er en første
-    figur for Eyobs godkjenning; kjøkkenet lages senere.
+    Ingen AI-genererte bilder eller eksterne teksturer brukes. Figuren er tegnet
+    på nytt med varierende tusjkonturer, flettede lokker, pigmentvask og vevdetaljer.
+    Kjøkkenet venter på Eyobs godkjenning av helten.
 """)
 cell("code", """
     import hashlib
@@ -131,7 +136,9 @@ cell("code", """
             # The display background is never saved into the transparent PNG.
             preview = Image.new("RGBA", size, (235, 230, 219, 255))
             preview.alpha_composite(image)
-            preview.thumbnail((640, 960))
+            preview.thumbnail((768, 1152))
+            if size == (2048, 3072):
+                preview.convert("RGB").save(RENDERS / "hero_preview.jpg", quality=95)
             display(preview.convert("RGB"))
         print(f"Kontrollert: {size[0]} × {size[1]}, RGBA, gjennomsiktig bakgrunn, fri marg.")
 
@@ -157,7 +164,7 @@ cell("code", """
             print(result.stdout[-12000:])
             result.check_returncode()
             raise RuntimeError("Blender lagret ikke PNG-filen. Send loggen over.")
-        check_png(output, (384, 576) if quality == "test" else (1024, 1536))
+        check_png(output, (384, 576) if quality == "test" else (2048, 3072))
         return output
 """)
 cell("markdown", """
@@ -185,11 +192,12 @@ cell("markdown", """
 """)
 cell("code", """
     report = {"blender": BLENDER_VERSION, "script_sha256": EXPECTED_SHA256,
-              "test": [384, 576], "final": [1024, 1536], "background": "transparent"}
+              "test": [384, 576], "final": [2048, 3072], "background": "transparent",
+              "art_revision": 2}
     (RENDERS / "render_info.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     ZIP_PATH = Path.cwd() / "jebena_quest_helten.zip"
     with zipfile.ZipFile(ZIP_PATH, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for item in [SCRIPT_PATH, TEST_IMAGE, FINAL_IMAGE, RENDERS / "hero.blend",
+        for item in [SCRIPT_PATH, TEST_IMAGE, FINAL_IMAGE, RENDERS / "hero.blend", RENDERS / "hero_preview.jpg",
                      RENDERS / "hero_test.log", RENDERS / "hero_final.log", RENDERS / "render_info.json"]:
             archive.write(item, str(item.relative_to(ROOT)))
     print("ZIP-en er klar. PNG-filene har ingen visningsbakgrunn.")
