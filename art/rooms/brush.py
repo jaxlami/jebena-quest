@@ -23,6 +23,7 @@ CLAY = "#2a2427"      # svart leire: jebena og mitad
 CLAY_HI = "#6a5148"
 GREEN = "#2f6a55"
 GREEN_LO = "#1d4439"
+SAGE = "#7d9a7c"
 BLUE = "#2b4f78"
 NIGHT = "#1c3150"
 SHADE = "#93a3a6"     # blågrå skygge på hvitt
@@ -77,8 +78,8 @@ def lathe(cx, y0, profile, n=10):
 class Canvas:
     """Et gjennomsiktig ark. x0, y0 er nederste venstre hjørne i enheter."""
 
-    def __init__(self, w, h, ppu, x0=0, y0=0, seed=1, line=.09):
-        self.W, self.H = int(round(w * ppu)), int(round(h * ppu))
+    def __init__(self, w, h, ppu, x0=0, y0=0, seed=1, line=.09, size=None):
+        self.W, self.H = size or (int(round(w * ppu)), int(round(h * ppu)))
         self.w, self.h, self.ppu, self.x0, self.y0, self.line = w, h, ppu, x0, y0, line
         self.sx, self.sy = self.W / w, self.H / h
         self.rgb = np.zeros((self.H, self.W, 3), np.float32)
@@ -223,6 +224,14 @@ class Canvas:
         p = self.px(pts); p = self.wobble(p, wob * self.ppu) if wob else p
         box = self._box(p, 2)
         x0, y0, x1, y1 = box; m = self._mask([p], box); self.a[y0:y1, x0:x1] *= 1 - m * (1 - alpha)
+
+    def haze(self, color, t):
+        """Demp fargene mot en annen farge, for ting som står langt bak."""
+        self.rgb += (rgb(color) - self.rgb) * t
+
+    def clipped(self, draw):
+        """Tegn uten å gå utenfor det som er malt fra før."""
+        a = self.a.copy(); draw(); self.a = np.minimum(self.a, a)
 
     def image(self):
         """Ferdig bilde i BGRA, med fargen dratt litt ut under kanten så den ikke får lys rand."""

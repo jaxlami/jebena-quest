@@ -66,4 +66,12 @@ Lagene står bakerst til forrest. Dybden er avstanden mot kameraet.
 | `kitchen_foreground_left` | 12 × 4 | 960 × 320 | 11 | Mørk mesobkant, delvis utenfor bildet |
 | `kitchen_foreground_right` | 7 × 6,5 | 560 × 520 | 11 | Mørk silhuett av en jebena |
 
-Helten hentes fra `art/renders/hero_final.png`. `build_art.py` deler henne i kropp og to føtter, så hun kan gå. Får hun nye mål eller ny positur, må utsnittene i skriptet justeres.
+Veggen har et ekte hull der vinduet er, så utsikten ligger i et eget lag langt bak.
+
+**Pynt uten kollisjon.** `art/renders/kitchen/layers.json` sier hvor resten av bildene står: utsikt, gardiner, lampe, gryte og så videre. Spillet setter dem inn selv. Filen lages av `art/rooms/kitchen.py`, der plasseringen står i listen `LAYERS`. `kitchen_side` er en grå vask som spillet farger og legger på sidene av skap, skuffer og hyller.
+
+`build_art.py` lagrer kjøkkenbildene som WebP, så hele rommet er på rundt 2 MB.
+
+## Helten og jebenaen
+
+`build_art.py` henter dem fra `art/renders/hero/` når mappen finnes: `rig.json`, en PNG for hver kroppsdel, `jebena.png`, `jebena_glow.png` og `jebena.json`. Delene kan tegnes på nytt uten å endre koden, så lenge navnene og lerretet er de samme. Bevegelsene ligger i `targetPose` i `game.js`.
