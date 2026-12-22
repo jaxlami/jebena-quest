@@ -29,3 +29,10 @@ s.image().save('ting.png')
 - **Skygger** er blågrå på hvitt stoff (`cloth_blue`) og mørkere av samme farge ellers. Lyset kommer ovenfra og fra høyre.
 - **Farger:** ordlisten `C` øverst i `ink.py`. Oker, dyp rød og gull bærer bildet, mørk grønn og blå brukes lite.
 - **Tibeb-bord:** ytterst grønt, så gull, rød bunn og ruter i gull, grønt og hvitt.
+
+## Helten i spillet
+
+- `rig.json` lister delene bakerst til forrest med forelder, leddpunkt (piksler i 1000 × 1500) og dybde `z` i spillenheter. Sålene står på `ground_y`.
+- `lids` vises bare når hun blunker. `pupils` kan flyttes noen få piksler sidelengs, så hun ser seg rundt.
+- Funksjonen `pose` i `preview.py` har ferdige vinkler for å stå, gå og hoppe. `python3 art/ink/preview.py film.mp4` viser dem.
+- Hun holder ingenting. `jebena.png` er en egen ting, og `jebena.json` sier hvor hanken og tuten er. `jebena_glow.png` legges bak, 120 piksler større på hver side.

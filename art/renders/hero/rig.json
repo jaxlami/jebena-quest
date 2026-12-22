@@ -142,8 +142,8 @@
    "file": "hero_braid.png",
    "parent": "head",
    "pivot": [
-    388,
-    372
+    374,
+    366
    ],
    "z": 0.2
   }
