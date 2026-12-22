@@ -90,7 +90,7 @@ ROOMS.livingroom = e => {
   const shelves = surfaces.filter(s => s.layer === inside.show[0]).map(s => ({ ...s, z: .3 }));
   let indoors = false, light = 0, told = false, plumes = [], puffTimer = 0;
   const CUPS = [23.6, 24.92, 26.24], ROUNDS = ['Abol, den første og sterkeste runden.', 'Tona, den andre runden.', 'Baraka, velsignelsen. Nå er kaffen klar til gjestene!'];
-  let poured = 0, steamer = 0;
+  let poured = 0, steamer = 0, coffee = [];
   const smokeX = () => smoke.x + burner.at * travel;
   return {
     goal: 'Finn bønnene i mesoben.', next: 'hallway', won: ['Der lå de!', 'Noen har gjemt bønner i foten av mesoben. Sporet går videre ut i gangen.'],
@@ -109,10 +109,10 @@ ROOMS.livingroom = e => {
     },
     use(n) {
       if (n.cup === undefined) return e.act('heavy', () => { burner.pushed = true; e.pluck([196, 247, 294]); e.say('Røyken stiger rett opp ved mesoben nå.', 3.5); });
-      e.act('pour', () => { poured++; e.pluck([392, 440, 523, 587], .1); e.say(ROUNDS[poured - 1], 4); });
+      e.act('pour', () => { poured++; e.pluck([392, 440, 523, 587], .1); e.say(ROUNDS[poured - 1], 4); }, { y: 4.3 });
     },
     // Tre kopper, en for hver runde i kaffeseremonien
-    pour: p => p.ground && poured < 3 && Math.abs(p.x - 25.5) < 5 ? { cup: poured, x: CUPS[poured], y: 6.2, z: .3, text: ['Hell den første koppen', 'Hell den andre koppen', 'Hell den tredje koppen'][poured] } : null,
+    pour: p => p.ground && poured < 3 && Math.abs(p.x - 25.5) < 8.5 ? { cup: poured, reach: 3.6, x: CUPS[poured], y: 6.2, at: [CUPS[poured] + 3, 1.6], z: .3, text: ['Hell den første koppen', 'Hell den andre koppen', 'Hell den tredje koppen'][poured] } : null,
     hint: () => indoors ? 'Klatre ned hyllene. Bønnene ligger på bunnen.'
       : burner.pushed ? 'Bli liten og hopp inn i røyken ved mesoben. Den løfter deg. Styr mot hullet.'
       : 'Røkelsesrøyken løfter det som er lett. Som stor kan du skyve karet bort til mesoben.',
@@ -131,10 +131,12 @@ light = .8; p.cut = false; p.vy += (Math.max(-3, Math.min(6, (TOP - p.y) * 4)) +
     build() {
       const s = L.parts.smoke;
       plumes = [0, 1].map(() => { const m = e.paper(e.texture('livingroom_smoke'), s.w * .62, s.h * .8); m.renderOrder = -.2; e.add(m); return m; });
+      coffee = CUPS.map(x => { const m = e.picture('coffee.webp', .8, .24, -.05); m.position.set(x, 4.2, .15); e.add(m); return m; });
       const [spot] = L.level.stand_for; e.jebena(spot.x, spot.y, -.3);
     },
     draw(dt) {
       burner.at = e.ease(burner.at, burner.pushed ? 1 : 0, 3.5, dt);
+      coffee.forEach((m, i) => m.visible = i < poured);
       if (poured && !e.calm && (steamer += dt) > .35) { steamer = 0; e.wisp(CUPS[Math.floor(Math.random() * poured)], 4.7, .4, (Math.random() - .5) * .4, 1.3, .35, .5); }
       const off = burner.at * travel, t = performance.now() / 1000, b = e.node(push.layer);
       b.mesh.position.x = b.x + b.w / 2 + off;

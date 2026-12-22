@@ -25,6 +25,7 @@ På mobil vises det knapper på skjermen.
 ## Filer
 
 - `game.js`: motoren, altså bevegelsen, kameraet, lyden og styringen
+- `hero.js`: alt helten gjør med kroppen og ansiktet. Prøv bevegelsene i `test/hero.html`
 - `rooms.js`: kjøkkenet, stua og gangen, med flatene, gåten og det som beveger seg i hvert rom
 - `paint.js`: midlertidige former, tegnet med kode
 - `build_art.py`: gjør ferdige bilder fra `art/renders` klare for spillet
@@ -83,4 +84,4 @@ Veggen har et ekte hull der vinduet er, så utsikten ligger i et eget lag langt 
 
 ## Helten og jebenaen
 
-`build_art.py` henter dem fra `art/renders/hero/` når mappen finnes: `rig.json`, en PNG for hver kroppsdel, `jebena.png`, `jebena_glow.png` og `jebena.json`. Delene kan tegnes på nytt uten å endre koden, så lenge navnene og lerretet er de samme. Bevegelsene ligger i `targetPose` i `game.js`.
+`build_art.py` henter dem fra `art/renders/hero/` når mappen finnes: `rig.json`, en PNG for hver kroppsdel, `jebena.png`, `jebena_glow.png` og `jebena.json`. Delene kan tegnes på nytt uten å endre koden, så lenge navnene og lerretet er de samme. Bevegelsene ligger i `hero.js`.
