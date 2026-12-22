@@ -9,11 +9,13 @@ const SMALL = { h: 2.4, half: .42, speed: 9.5, jump: 3.7, g: 42 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Tilstand ---------- */
-let room, p, time, found, won, playing = false, loading = false, steam = [], camera, safe;
+let room, p, time, found, won, playing = false, loading = false, steam = [], camera, safe, after, girl, pot, sway = 0;
 function reset() {
   const { x, z } = room.start;
-  p = { x, y: 0, vx: 0, vy: 0, face: 1, small: false, ground: true, coyote: 0, buffer: 0, z, zTo: z, scale: 1, walk: 0, land: 0, drop: 0, cut: false, climb: false };
+  p = { x, y: 0, vx: 0, vy: 0, face: 1, small: false, ground: true, coyote: 0, buffer: 0, z, zTo: z, scale: 1, walk: 0, land: 0, drop: 0, cut: false, climb: false, gliding: false, busy: 0, carry: false };
+  after = null; if (girl) girl.carry(false);
   safe = { x, y: 0, z }; time = 0; won = false; found = room.loose.map(() => false); steam = [];
+  if (pot) Object.assign(pot, pot.home);
   room.reset();
 }
 const body = () => p.small ? SMALL : BIG;
@@ -38,14 +40,18 @@ function pluck(notes, gap = .07, vol = .12) {
 /* ---------- Handlinger ---------- */
 let sayTimer = 0, magic = 0;
 function say(text, seconds = 2.6) { $('say').textContent = text; $('say').classList.add('on'); sayTimer = seconds; }
-const no = text => { say(text); pluck([150, 140], .1); };
+const no = text => { say(text); pluck([150, 140], .1); if (p.ground) girl.act('no'); };
+// Hun står stille mens hun gjør noe. Selve handlingen skjer midt i bevegelsen.
+function act(name, then) { p.busy = girl.act(name); p.vx = 0; after = then && { at: p.busy / 2, then }; }
+
 
 function puff() {
   magic = 1;
   for (let i = 0; i < 16; i++) steam.push({ x: p.x + (Math.random() - .5) * 3, y: p.y + Math.random() * body().h * .8, vx: (Math.random() - .5) * 6, vy: 2 + Math.random() * 5, life: 1, size: body().h * (.12 + Math.random() * .2) });
 }
 function changeSize() {
-  if (!p.small) { p.small = true; puff(); pluck([523, 440, 349, 262]); return; }
+  if (p.busy > 0) return;
+  if (!p.small) { if (p.carry) putDown(); p.small = true; puff(); pluck([523, 440, 349, 262]); return; }
   const why = room.noGrow(p); if (why) return no(why);
   // Finn nærmeste sted der hun får plass, inntil tre enheter unna.
   for (let d = 0; d <= 3.01; d += .1) for (const s of [1, -1]) {
@@ -55,9 +61,31 @@ function changeSize() {
   }
   no('Her er det for trangt til å vokse.');
 }
+// Jebenaen kan bæres rundt i alle rommene når hun er stor.
+const potNear = () => pot && !p.small && !p.carry && p.ground && Math.abs(p.x - pot.x) < 3 && Math.abs(p.y - pot.y) < 10;
+function putDown() {
+  const x = Math.max(2, Math.min(WIDTH - 3, p.x + p.face * 2.6));
+  p.carry = false; girl.carry(false); Object.assign(pot, { x, y: p.y, z: p.zTo - .3 }); pluck([262, 220]);
+}
+function choices() {
+  if (p.busy > 0) return null;
+  if (p.carry) return room.pour(p) || (p.ground && room.dry(p) ? { put: true, x: p.x + p.face * 2.6, y: p.y + 4, z: p.z, text: 'Sett fra deg jebenaen' } : null);
+  return room.nearby(p) || (potNear() ? { take: true, x: pot.x, y: pot.y + 3.6, z: pot.z, text: 'Ta med jebenaen' } : null);
+}
 function use() {
-  const n = room.nearby(p); if (!n) return;
-  if (p.small) no('For tungt når du er liten. Voks først.'); else room.use(n);
+  const n = choices(); if (!n) return;
+  if (p.small) return no('For tungt når du er liten. Voks først.');
+  if (Math.abs(n.x - p.x) > .3) p.face = Math.sign(n.x - p.x);
+  if (n.take) act('pickup', () => { p.carry = true; girl.carry(true); pluck([330, 392]); });
+  else if (n.put) act('putdown', putDown);
+  else room.use(n);
+}
+// Eskista: skuldrene danser, og lamper, klær og strå svinger med.
+const TUNE = [262, 330, 349, 392, 494, 392, 349, 330];
+function dance() {
+  if (!p.ground || p.busy > 0) return;
+  if (p.carry) putDown();
+  act('dance'); sway = 1; pluck([...TUNE, ...TUNE].slice(0, Math.round(p.busy / .16)), .16, .1);
 }
 
 /* ---------- Fysikk ---------- */
@@ -66,12 +94,13 @@ const leap = height => { p.vy = Math.sqrt(2 * body().g * height); p.ground = fal
 function splash() {
   for (let i = 0; i < 14; i++) steam.push({ x: p.x + (Math.random() - .5) * 2, y: .2, z: p.z + .3, vx: (Math.random() - .5) * 9, vy: 3 + Math.random() * 6, life: .8, size: body().h * .05 + Math.random() * .3 });
   Object.assign(p, { x: safe.x, y: safe.y, z: safe.z, zTo: safe.z, vx: 0, vy: 0, ground: true });
-  no('Iskaldt vann! Ullsokkene må holde seg tørre.');
+  say('Iskaldt vann! Ullsokkene må holde seg tørre.'); pluck([150, 140], .1); girl.act('surprise');
 }
 function step(dt) {
   if (!playing || won || loading) return;
   time += dt;
-  const b = body(), dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  if (p.busy > 0) { p.busy -= dt; p.buffer = 0; if (after && p.busy <= after.at) { const { then } = after; after = null; then(); } }
+  const b = body(), dir = p.busy > 0 ? 0 : (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   const want = dir * b.speed, acc = (p.ground ? 9 : 5) * b.speed * dt;
   p.vx += Math.max(-acc, Math.min(acc, want - p.vx));
   if (dir) p.face = dir;
@@ -121,7 +150,7 @@ function step(dt) {
   });
 }
 function win() {
-  won = true; p.gliding = p.climb = false; Object.keys(keys).forEach(k => keys[k] = false);
+  won = true; p.gliding = p.climb = false; Object.keys(keys).forEach(k => keys[k] = false); girl.act('cheer');
   pluck([262, 330, 392, 523, 659, 784], .12);
   const n = found.filter(Boolean).length, s = Math.round(time);
   $('endTitle').textContent = room.won[0]; $('endText').textContent = room.won[1];
@@ -160,11 +189,11 @@ function flat(name, x, y, w, zBack, zFront) {
   const d = zFront - zBack, m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: texture(name, w, d, 24) }));
   m.rotation.x = -Math.PI / 2; m.position.set(x + w / 2, y, (zBack + zFront) / 2); stage.add(m); return m;
 }
-// Jebenaen lyser opp når hun skifter størrelse.
+// Jebenaen lyser opp når hun skifter størrelse. pot er stedet den står nå.
 function jebena(x, y, z) {
   const J = RIG.jebena, px = J.height_units / J.size[1], [w, h] = J.size.map(n => n * px), pad = J.glow_padding * 2 * px;
   node.jebena = picture('jebena.png', w, h, 0); node.glow = picture('jebena_glow.png', w + pad, h + pad, 0);
-  node.jebena.position.set(x, y + h / 2, z); node.glow.position.set(x, y + h / 2, z - .1); stage.add(node.jebena, node.glow);
+  pot = { x, y, z, h, home: { x, y, z } }; stage.add(node.jebena, node.glow);
 }
 // Helten er satt sammen av deler som henger i hverandre, se art/hero_rig.js.
 const RIG = window.HERO_RIG, HERO_PX = BIG.h / 1395; // 1395 piksler fra hår til såler
@@ -204,11 +233,33 @@ function targetPose(moving) {
   const t = calm ? 0 : Math.sin(performance.now() / 500);
   return { body: [0, 1.5 + 1.5 * t], head: [1.2 * t], arm_front: [2 * t], arm_back: [-2 * t], leg_front: [0], leg_back: [0], netela_tail: [2 * t], braid: [-2 * t], hair_puff: [-t], look: 4 * t };
 }
-let blink = 2;
+let blink = 2, acting = null;
+const LENGTH = { pull: .7, lift: .8, heavy: .8, pickup: .5, putdown: .5, pour: 1.6, dance: 2.6, cheer: 1.2, surprise: .6, no: .5 };
+const stand = { holds: false, carry() {}, act(name) { acting = { name, t: 0, of: LENGTH[name] }; return LENGTH[name]; } };
+
+// Enkle positurer for handlingene, til den nye figuren (hero.js) er klar
+function actPose({ name, t, of }) {
+  const k = Math.sin(Math.PI * Math.min(1, t / of)), b = Math.sin(t * 2 * Math.PI / .32), slow = Math.sin(t * Math.PI / .64);
+  const still = { body: [0], head: [0], arm_front: [0], arm_back: [0], leg_front: [0], leg_back: [0], netela_tail: [6 * k], braid: [6 * k], hair_puff: [0], look: 6 };
+  return Object.assign(still, {
+    pull: { body: [-9 * k], head: [6 * k], arm_front: [-78 * k], arm_back: [-70 * k], leg_front: [-14 * k], leg_back: [8 * k] },
+    lift: { body: [-4 * k], head: [-8 * k], arm_front: [-125 * k], arm_back: [-115 * k] },
+    heavy: { body: [15 * k, -3 * k], head: [-4 * k], arm_front: [-80 * k], arm_back: [-74 * k], leg_front: [-20 * k], leg_back: [24 * k] },
+    pickup: { body: [16 * k, -4 * k], head: [8 * k], arm_front: [-60 * k], arm_back: [-50 * k] },
+    putdown: { body: [16 * k, -4 * k], head: [8 * k], arm_front: [-60 * k], arm_back: [-50 * k] },
+    pour: { body: [7 * k], head: [10 * k], arm_front: [-85 * Math.min(1, k * 1.6)], arm_back: [10 * k] },
+    dance: { body: [3 * slow, 4 * Math.abs(b)], head: [-7 * slow], arm_front: [-34 - 14 * b], arm_back: [34 - 14 * b], leg_front: [5 * slow], leg_back: [-5 * slow], netela_tail: [16 * b], braid: [14 * b], hair_puff: [5 * b] },
+    cheer: { body: [0, 14 * Math.abs(b) * k], head: [-9 * k], arm_front: [-150 * k], arm_back: [-140 * k], leg_front: [-8 * k], leg_back: [8 * k] },
+    surprise: { body: [-8 * k, 10 * k], head: [-6 * k], arm_front: [-70 * k], arm_back: [60 * k], hair_puff: [-10 * k], look: 0 },
+    no: { head: [9 * Math.sin(t * 25) * k], arm_front: [-18 * k], arm_back: [18 * k] },
+  }[name]);
+}
 function animateHero(dt) {
+  if (acting && (acting.t += dt) > acting.of) acting = null;
   const moving = p.ground && Math.abs(p.vx) > .5;
   p.walk = moving ? p.walk + dt * (p.small ? 20 : 14) : 0;
-  const target = targetPose(moving);
+  const target = acting && !moving && p.ground ? actPose(acting) : targetPose(moving);
+  if (p.carry && !acting) target.arm_front = [-62 + (moving ? 3 * Math.sin(p.walk * 2) : 0)];
   for (const n in target) if (n !== 'look') {
     const now = pose[n] = pose[n] || [0, 0], g = part[n], [hx, hy] = g.userData.home;
     now[0] = ease(now[0], target[n][0], 28, dt); now[1] = ease(now[1], target[n][1] || 0, 28, dt);
@@ -245,8 +296,8 @@ function liven(dt) {
   if (calm) return;
   const t = performance.now() / 1000;
   decor.forEach((d, i) => {
-    if (d.swing) d.mesh.rotation.z = Math.sin(t * .8 + d.x) * .012;
-    if (d.sway) d.mesh.rotation.z = Math.sin(t * .9 + d.x) * .012;
+    if (d.swing) d.mesh.rotation.z = Math.sin(t * .8 + d.x) * .012 + Math.sin(t * 13 + d.x) * .05 * sway;
+    if (d.sway) d.mesh.rotation.z = Math.sin(t * .9 + d.x) * .012 + Math.sin(t * 15 + d.x) * .07 * sway;
     if (d.steam && (wisps += dt) > .28) { wisps = 0; wisp(d.x + d.steam[0] + (Math.random() - .5) * 2, d.y + d.steam[1], d.z + .1, (Math.random() - .5) * .8, 2.2, 1.1 + Math.random() * .8, .28); }
   });
   glows.forEach((g, i) => { g.mesh.material.opacity = g.o * (1 + .06 * Math.sin(t * 5 + i * 2) + .04 * Math.sin(t * 11.3 + i)); });
@@ -259,7 +310,7 @@ function build() {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   scene = new THREE.Scene(); scene.background = new THREE.Color('#8d5330');
   cam = new THREE.PerspectiveCamera(30, 1, 1, 200);
-  buildHero(); addEventListener('resize', resize);
+  buildHero(); girl = stand; addEventListener('resize', resize);
 }
 // Bygger et rom og rydder bort det forrige, så bare ett rom ligger i minnet.
 function enter(id) {
@@ -267,11 +318,11 @@ function enter(id) {
     scene.remove(stage);
     stage.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); });
   }
-  cache = {}; node = {}; decor = []; glows = []; stage = new THREE.Group(); scene.add(stage);
+  cache = {}; node = {}; pot = null; decor = []; glows = []; stage = new THREE.Group(); scene.add(stage);
   const manager = new THREE.LoadingManager(); loader = new THREE.TextureLoader(manager); loading = true; document.body.classList.add('loading');
   manager.onProgress = (_, n, of) => { $('wait').textContent = `Henter rommet: ${n} av ${of} bilder`; };
   manager.onLoad = () => { loading = false; document.body.classList.remove('loading'); };
-  room = { bounds: () => [0, WIDTH - 1], solids: () => [], climbs: () => [], noGrow: () => null, dry: () => true, bounced() {}, step() {}, draw() {}, fade: .12, id, ...ROOMS[id](engine) };
+  room = { bounds: () => [0, WIDTH - 1], solids: () => [], climbs: () => [], noGrow: () => null, dry: () => true, bounced() {}, pour: () => null, step() {}, draw() {}, fade: .12, id, ...ROOMS[id](engine) };
   manager.itemStart('rom');
   decorate(window.ROOM_ART[id]); room.build();
   loose = room.loose.map(([x, y]) => sprite('loose_bean', x - .7, y - .7, 1.4, 1.4, room.looseZ, 80));
@@ -290,7 +341,15 @@ function draw(dt) {
   animateHero(dt);
   hero.position.set(p.x, p.y, p.z);
   hero.scale.set(p.scale * p.face * (1 + p.land * .05), p.scale * (1 - p.land * .06), p.scale);
-  magic = Math.max(0, magic - dt * .8);
+  magic = Math.max(0, magic - dt * .8); sway = Math.max(0, sway - dt * .3);
+  if (pot) {
+    const held = p.carry && !girl.holds; // til hun får en egen jebena i hånda
+    node.jebena.visible = node.glow.visible = !p.carry || held;
+    node.jebena.position.set(...(held ? [p.x + p.face * 2.5, p.y + 5.5, p.z + .1] : [pot.x, pot.y + pot.h / 2, pot.z]));
+    node.jebena.rotation.z = held && acting && acting.name === 'pour' ? -p.face * .75 * Math.sin(Math.PI * Math.min(1, acting.t / acting.of)) : 0;
+    node.jebena.scale.x = held ? p.face : 1; node.jebena.renderOrder = held ? 1.6 : -.1;
+    node.glow.position.copy(node.jebena.position).setZ(node.jebena.position.z - .1); node.glow.renderOrder = node.jebena.renderOrder - .05;
+  }
   if (node.glow) { node.glow.material.opacity = Math.min(1, .3 + magic); node.glow.scale.setScalar(1 + magic * .35); }
   // Skygge på nærmeste flate under henne
   const under = [...ledges(), ...solidsAt(p.y).map(o => ({ x: o.x, w: o.w, y: o.y + o.h }))].filter(l => l.y <= p.y + .05 && p.x > l.x && p.x < l.x + l.w).reduce((a, l) => Math.max(a, l.y), 0);
@@ -320,7 +379,7 @@ function draw(dt) {
 const v3 = new THREE.Vector3();
 let lastSize;
 function hud(dt) {
-  const n = playing && !won && room.nearby(p), el = $('prompt'); el.hidden = !n;
+  const n = playing && !won && choices(), el = $('prompt'); el.hidden = !n;
   if (n) {
     v3.set(n.x, n.y, n.z).project(cam);
     el.style.left = Math.max(90, Math.min(innerWidth - 90, (v3.x + 1) / 2 * innerWidth)) + 'px';
@@ -334,10 +393,10 @@ function hud(dt) {
 }
 
 /* ---------- Styring ---------- */
-const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', ArrowDown: 'down', KeyS: 'down', KeyE: 'use', Enter: 'use', KeyQ: 'size', ShiftLeft: 'size', ShiftRight: 'size' };
+const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', ArrowDown: 'down', KeyS: 'down', KeyE: 'use', Enter: 'use', KeyF: 'dance', KeyQ: 'size', ShiftLeft: 'size', ShiftRight: 'size' };
 function press(a) {
   if (!playing || won) return;
-  if (a === 'jump') p.buffer = .12; else if (a === 'down') { if (p.ground && p.y > 0) p.drop = .2; } else if (a === 'size') changeSize(); else if (a === 'use') use();
+  if (a === 'jump') p.buffer = .12; else if (a === 'down') { if (p.ground && p.y > 0) p.drop = .2; } else if (a === 'size') changeSize(); else if (a === 'use') use(); else if (a === 'dance') dance();
   keys[a] = true;
 }
 function start(id) {
@@ -379,7 +438,7 @@ if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch'
 addEventListener('touchstart', () => document.body.classList.add('touch'), { once: true, passive: true });
 
 /* ---------- Løkke ---------- */
-const engine = { sprite, box, flat, jebena, say, no, pluck, win, wisp, ease, calm, node: name => node[name], glow: i => glows[i], hero: () => p, texture, paper, add: m => stage.add(m) };
+const engine = { sprite, box, flat, jebena, say, no, act, pluck, win, wisp, ease, calm, node: name => node[name], glow: i => glows[i], hero: () => p, texture, paper, add: m => stage.add(m) };
 let ok = true;
 try { build(); enter('kitchen'); } catch (e) { ok = false; console.error(e); document.body.classList.remove('loading'); $('fail').hidden = false; $('pick').hidden = true; }
 let last = 0, rest = 0;

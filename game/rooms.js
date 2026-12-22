@@ -33,8 +33,8 @@ ROOMS.kitchen = e => {
       return null;
     },
     use(n) {
-      if (n.drawer) { n.drawer.open = true; e.pluck([196, 220, 262]); }
-      else { lid.open = true; e.pluck([262, 330, 392]); e.say('Injera! Myk som en trampoline når du er liten.', 4); }
+      if (n.drawer) e.act('pull', () => { n.drawer.open = true; e.pluck([196, 220, 262]); });
+      else e.act('lift', () => { lid.open = true; e.pluck([262, 330, 392]); e.say('Injera! Myk som en trampoline når du er liten.', 4); });
     },
     hint(p) {
       if (p.y > 17) return 'Hopp videre mot venstre. Posen ligger oppå det røde skapet.';
@@ -89,13 +89,15 @@ ROOMS.livingroom = e => {
     .map(s => ({ ...s, small: small.has(s.what), z: s.layer === 'livingroom_sofa' ? -4.4 : .3 }));
   const shelves = surfaces.filter(s => s.layer === inside.show[0]).map(s => ({ ...s, z: .3 }));
   let indoors = false, light = 0, told = false, plumes = [], puffTimer = 0;
+  const CUPS = [23.6, 24.92, 26.24], ROUNDS = ['Abol, den første og sterkeste runden.', 'Tona, den andre runden.', 'Baraka, velsignelsen. Nå er kaffen klar til gjestene!'];
+  let poured = 0, steamer = 0;
   const smokeX = () => smoke.x + burner.at * travel;
   return {
     goal: 'Finn bønnene i mesoben.', next: 'hallway', won: ['Der lå de!', 'Noen har gjemt bønner i foten av mesoben. Sporet går videre ut i gangen.'],
     start: { x: 6, z: L.level.play_z }, snow: [18, 78, 6, 35], looseZ: 1.7, fade: .92,
     loose: [[19, 9.4], [27.6, 6.4], [39.2, 5.4], [45, 5.4], [50.2, 4.4], [74, 4.5]],
-    reset() { burner.at = 0; burner.pushed = false; indoors = false; light = 0; told = false; },
-    state: () => ({ pushed: burner.pushed, inside: indoors }),
+    reset() { burner.at = 0; burner.pushed = false; indoors = false; light = 0; told = false; poured = 0; },
+    state: () => ({ pushed: burner.pushed, inside: indoors, poured }),
     bounds: () => indoors ? [57.7, 63] : [0, 79],
     ledges: () => indoors ? [{ x: 50, w: 20, y: 0, z: .3 }, ...shelves] : [
       { x: 0, w: 80, y: 0, z: L.level.play_z }, ...still, { x: smokeX() - .9, w: 1.8, y: 2.5, z: .5, small: true },
@@ -105,7 +107,12 @@ ROOMS.livingroom = e => {
       if (burner.pushed || !p.ground || p.y > .1 || Math.abs(p.x - smoke.x) > 4.5) return null;
       return { x: smoke.x, y: 3.6, z: .3, text: 'Skyv røkelseskaret' };
     },
-    use() { burner.pushed = true; e.pluck([196, 247, 294]); e.say('Røyken stiger rett opp ved mesoben nå.', 3.5); },
+    use(n) {
+      if (n.cup === undefined) return e.act('heavy', () => { burner.pushed = true; e.pluck([196, 247, 294]); e.say('Røyken stiger rett opp ved mesoben nå.', 3.5); });
+      e.act('pour', () => { poured++; e.pluck([392, 440, 523, 587], .1); e.say(ROUNDS[poured - 1], 4); });
+    },
+    // Tre kopper, en for hver runde i kaffeseremonien
+    pour: p => p.ground && poured < 3 && Math.abs(p.x - 25.5) < 5 ? { cup: poured, x: CUPS[poured], y: 6.2, z: .3, text: ['Hell den første koppen', 'Hell den andre koppen', 'Hell den tredje koppen'][poured] } : null,
     hint: () => indoors ? 'Klatre ned hyllene. Bønnene ligger på bunnen.'
       : burner.pushed ? 'Bli liten og hopp inn i røyken ved mesoben. Den løfter deg. Styr mot hullet.'
       : 'Røkelsesrøyken løfter det som er lett. Som stor kan du skyve karet bort til mesoben.',
@@ -128,6 +135,7 @@ light = .8; p.cut = false; p.vy += (Math.max(-3, Math.min(6, (TOP - p.y) * 4)) +
     },
     draw(dt) {
       burner.at = e.ease(burner.at, burner.pushed ? 1 : 0, 3.5, dt);
+      if (poured && !e.calm && (steamer += dt) > .35) { steamer = 0; e.wisp(CUPS[Math.floor(Math.random() * poured)], 4.7, .4, (Math.random() - .5) * .4, 1.3, .35, .5); }
       const off = burner.at * travel, t = performance.now() / 1000, b = e.node(push.layer);
       b.mesh.position.x = b.x + b.w / 2 + off;
       const g = L.glows.findIndex(g => g.follows === push.layer); e.glow(g).mesh.position.x = L.glows[g].x + off;
@@ -170,11 +178,13 @@ ROOMS.hallway = e => {
       return null;
     },
     use(n) {
-      if (n.back) { n.back.slot = -1; e.pluck([262, 220, 196]); return; }
+      if (n.back) return e.act('pull', () => { n.back.slot = -1; e.pluck([262, 220, 196]); });
+      e.act('heavy', () => {
       // Støvelen glir til den ledige plassen som er lengst unna
       const line = lined(); let i = SLOTS.length - 1; while (line[i]) i--;
       n.boot.slot = i; e.pluck([196, 220, 262]);
       if (i === 0 && n.boot.top > 3.6) e.say('Den ytterste her er høy. Når hun opp på den som liten?', 4);
+      });
     },
     hint(p) {
       const line = lined();

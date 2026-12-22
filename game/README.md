@@ -15,7 +15,8 @@ python3 -m http.server 8000 -d game
 | ← → eller A og D | Gå |
 | Mellomrom, ↑ eller W | Hopp. Hold inne som liten for å sveve på sjalet eller klatre |
 | Q eller Shift | Bli liten eller stor |
-| E | Dra og løft ting (bare som stor) |
+| E | Dra, løft, ta med jebenaen og hell kaffe (bare som stor) |
+| F | Dans eskista |
 | ↓ eller S | Hopp ned fra en flate |
 | H, R og M | Hint, start på nytt, lyd |
 

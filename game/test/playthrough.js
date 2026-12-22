@@ -41,9 +41,9 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEIL: ' + msg); console.
     await act(['right'], 's.x > 27'); await page.evaluate(() => { jebena.keys.right = true; for (let i = 0; i < 9; i++) { jebena.step(); jebena.draw(1 / 60); } });
     if (shots) await page.screenshot({ path: path.join(shots, '1-gange.png') });
     await act(['right'], 's.x > 30.5'); await still(); await snap('1-skuff');
-    s = await act([], 'true', ['size']); s = await act([], 'true', ['use']); assert(!s.drawers[0], 'liten kan ikke dra ut skuffen');
-    await act([], 'true', ['size']); s = await act([], 'true', ['use']); assert(s.drawers[0], 'stor kan dra ut den første skuffen');
-    await act(['right'], 's.x > 35.5'); await still(); s = await act([], 'true', ['use']); assert(s.drawers[1], 'og den andre');
+    s = await act([], 'true', ['size']); s = await act([], '!(s.busy > 0)', ['use']); assert(!s.drawers[0], 'liten kan ikke dra ut skuffen');
+    await act([], 'true', ['size']); s = await act([], '!(s.busy > 0)', ['use']); assert(s.drawers[0], 'stor kan dra ut den første skuffen');
+    await act(['right'], 's.x > 35.5'); await still(); s = await act([], '!(s.busy > 0)', ['use']); assert(s.drawers[1], 'og den andre');
     await act(['left'], 's.x < 31'); await still();
     s = await act(['jump'], 's.ground && s.y > 0', ['jump']); assert(s.y === 3, 'hopper opp på første skuff');
     s = await act(['jump', 'right'], 's.ground && s.y > 3', ['jump']); assert(s.y === 6, 'videre til andre skuff'); await still(); await snap('2-trapp');
@@ -57,7 +57,7 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEIL: ' + msg); console.
     }
     assert(s.x > 58.4, 'kommer seg over glasset og koppen'); await still();
     s = await act([], 'true', ['size']); assert(!s.small, 'kan vokse ved vinduet'); await snap('4-vinduet');
-    s = await act([], 'true', ['use']); assert(s.lid, 'løfter av lokket');
+    s = await act([], '!(s.busy > 0)', ['use']); assert(s.lid, 'løfter av lokket');
     await act([], 'true', ['size']); await act(['right'], 's.x > 64', [], 2); await still(); await snap('5-injera');
     await act(['right', 'jump'], 's.x > 67.5', ['jump']);
     await act([], 's.y > 15'); await snap('6-sprett');
@@ -73,10 +73,15 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEIL: ' + msg); console.
     };
     const livingroom = async () => {
       const { snap, act, still, errors, check } = await open('livingroom'); let s;
+      await act(['right'], 's.x > 31.5'); await still(); s = await act([], '!(s.busy > 0)', ['use']); check(s.carry, 'tar med jebenaen');
+      await act(['left'], 's.x < 27'); await still(); await snap('0-baerer');
+      for (let i = 1; i < 4; i++) { s = await act([], '!(s.busy > 0)', ['use']); check(s.poured === i, `heller kopp ${i}`); }
+      await act(['right'], 's.x > 36'); await still(); s = await act([], '!(s.busy > 0)', ['use']); check(!s.carry, 'setter fra seg jebenaen');
+      s = await act([], '!(s.busy > 0)', ['dance']); check(s.ground, 'danser eskista');
       await act(['right'], 's.x > 44'); await still(); await snap('1-karet');
-      await act([], 'true', ['size']); s = await act([], 'true', ['use']); check(!s.pushed, 'liten kan ikke skyve karet');
+      await act([], 'true', ['size']); s = await act([], '!(s.busy > 0)', ['use']); check(!s.pushed, 'liten kan ikke skyve karet');
       await act(['right'], 's.x > 58.6'); await still(); s = await act(['jump'], 's.inside', ['jump'], 1.2); check(!s.inside, 'kommer ikke inn uten røyken');
-      await act(['left'], 's.x < 46', [], 4); await still(); await act([], 'true', ['size']); s = await act([], 'true', ['use']); check(s.pushed, 'stor skyver karet');
+      await act(['left'], 's.x < 46', [], 4); await still(); await act([], 'true', ['size']); s = await act([], '!(s.busy > 0)', ['use']); check(s.pushed, 'stor skyver karet');
       await act([], 'false', [], 2);
       await act([], 'true', ['size']); await act(['right'], 's.x > 52.6'); await still();
       s = await act([], 'true');
@@ -90,13 +95,13 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEIL: ' + msg); console.
     const hallway = async () => {
       const { snap, act, still, errors, check } = await open('hallway'); let s;
       s = await act(['right'], 's.x > 35', [], 3); check(s.timedOut && s.x < 35, 'vannet stopper henne'); await snap('1-vannet');
-      const shove = async x => { const l = (await act([], 'true')).x > x; await act([l ? 'left' : 'right'], l ? `s.x < ${x}` : `s.x > ${x}`); await still(); const r = await act([], 'true', ['use']); await act([], 'false', [], 1); return r; };
+      const shove = async x => { const l = (await act([], 'true')).x > x; await act([l ? 'left' : 'right'], l ? `s.x < ${x}` : `s.x > ${x}`); await still(); const r = await act([], '!(s.busy > 0)', ['use']); await act([], 'false', [], 1); return r; };
       await shove(27.2); await shove(22.5); await shove(17.8); s = await shove(13.1);
       check(s.boots.felt === 0 && s.boots.red === 3, 'støvlene legger seg i rekke');
       await act(['right'], 's.x > 29'); await still(); await act([], 'true', ['size']); await act(['right'], 's.x > 31.8'); await still();
       s = await act(['right', 'jump'], 's.ground && s.y > 1', ['jump'], 1); check(s.timedOut, 'den høye støvelen er for høy fra gulvet');
       await act(['left'], 's.x < 29', [], 2); await act([], 'true', ['size']);
-      await act([], 'true', ['use']); await act([], 'false', [], .5); s = await act([], 'true', ['use']); check(s.boots.felt === -1 && s.boots.fur === -1, 'hun kan dra støvler tilbake');
+      await act([], '!(s.busy > 0)', ['use']); await act([], 'false', [], .5); s = await act([], '!(s.busy > 0)', ['use']); check(s.boots.felt === -1 && s.boots.fur === -1, 'hun kan dra støvler tilbake');
       await act([], 'false', [], 1); await shove(13.1); s = await shove(17.8); check(s.boots.fur === 0 && s.boots.felt === 1, 'lav støvel står nærmest'); await snap('2-rekka');
       await act(['right'], 's.x > 29.5'); await still(); await act([], 'true', ['size']); await act(['right'], 's.x > 32'); await still();
       s = await act(['right', 'jump'], 's.ground && s.y > 1', ['jump'], 1); check(s.y === 3.4, 'hopper opp på støvelen med pels');
