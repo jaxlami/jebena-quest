@@ -12,7 +12,7 @@ Hun har bestemorens magiske jebena, en kaffekanne av leire. Med kraften fra den 
 
 Spillet skal se ut som et malt papirteater: flate, håndmalte figurer i et rom med ekte dybde (2,5D). Stilen blander japansk og kinesisk tusjmaling med etiopisk kirkekunst.
 
-Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjøres i Google Colab. Vi bruker ikke AI-genererte bilder. Vi er i starten: helten er tegnet, og kjøkkenet kan spilles som en demo med midlertidige former.
+Figurene og rommene tegnes med kode. Claude skriver koden. Vi bruker ikke AI-genererte bilder. Vi er i starten: helten er tegnet, og kjøkkenet kan spilles som en demo med midlertidige former.
 
 ## Til deg som leser (ChatGPT, Gemini, Codex eller andre)
 
@@ -27,8 +27,7 @@ Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjø
 - **Sjanger:** plattformeventyr med gåter.
 - **Format:** alt er i 2,5D, altså flate, malte figurer og ting i et 3D-rom med lag i dybden. Verken ren 2D eller full 3D.
 - **Tegnestil:** japansk og kinesisk tusjmaling blandet med etiopisk kirkekunst, med store øyne, kraftige omriss, oker, rødt og gull. Ikke for realistisk, og lett å kjøre på maskinen.
-- **Grafikk:** figurer og rom lages med kode i Blender. ChatGPT skriver koden. Ingen AI-genererte bilder.
-- **Kjøring:** koden kjøres i Google Colab, altså i skyen og ikke på maskinen til Eyob.
+- **Grafikk:** figurer og rom tegnes fra bunnen av med kode (Python), og Claude skriver koden. Ingen AI-genererte bilder.
 - **Helt:** en liten jente i habesha kemis og netela. Hun krymper og vokser med kraften fra bestemorens magiske jebena.
 - **Mål:** finne de stjålne kaffebønnene før gjestene kommer til kaffeseremoni.
 - **Sted:** ett habesha-hjem i Norge om vinteren. Rommene er nivåer: kjøkkenet, stua og gangen, med finale på den snødekte verandaen, der hun blir stor igjen.
@@ -38,7 +37,7 @@ Figurene og rommene lages med kode i Blender. ChatGPT skriver koden, og den kjø
 
 - **Tyven** er en skjære. Andre muligheter er en mus i veggen eller en lillebror som ville leke.
 - **Slik lages grafikken:** Python-skript bygger figurene og rommene og lagrer dem som flate utklipp med gjennomsiktig bakgrunn.
-- **Mapper i repoet:** Colab-notatboken i `art/colab`, Blender-skriptene i `art/blender` og de ferdige bildene i `art/renders`.
+- **Mapper i repoet:** tegnekoden i `art/ink`, de ferdige bildene i `art/renders` og spillet i `game`.
 - **Spillmotor:** nettleseren med Three.js, som i demoen. Den åpnes fra en lenke uten installasjon og er lett for maskinen. Godot er alternativet.
 - **Barnerommet** venter til de tre andre rommene fungerer.
 - **Bevegelse:** hun går bare til sidene, opp og ned, i ett spillag. Kameraet går tett på når hun krymper.
@@ -86,15 +85,15 @@ Eyob prøver demoen av kjøkkenet. Samtidig lages kjøkkengrafikken med de navne
 
 | Nr. | Hva | Status |
 |---|---|---|
-| 1 | Helten | Tegnet på nytt fra bunnen av, uten jebenaen i hendene. Er med i demoen, venter på at Eyob ser på henne |
+| 1 | Helten | Tegnet på nytt fra bunnen av, uten jebenaen i hendene. Eyob er fornøyd, og hun er med i demoen |
 | 2 | Kjøkkenet | Ikke laget. Demoen bruker midlertidige former |
 
 ## Hvem gjør hva
 
 - **Eyob** bestemmer og godkjenner.
-- **Claude** har oversikten og oppdaterer denne filen.
-- **ChatGPT** skriver Blender-koden til figurene og rommene, også når det skjer gjennom Codex.
-- **Gemini** kjenner prosjektet og kan svare på spørsmål, men lager ikke Blender-grafikken.
+- **Claude** tegner figurene og rommene med kode, lager spillkoden og oppdaterer denne filen.
+- **ChatGPT** (også gjennom Codex) er reserve og kan svare på spørsmål om prosjektet.
+- **Gemini** kjenner prosjektet og kan svare på spørsmål, men lager ikke grafikken.
 
 ## Slik skal det se ut
 
@@ -132,3 +131,4 @@ Kjøkkenet ses av en som er liten som en kaffekopp, så alt virker gigantisk. Br
 - **22.12.2026:** Eyob har bestemt at ChatGPT skriver Blender-koden, og at den kjøres i Google Colab. Gemini lager ikke grafikken.
 - **22.12.2026:** Eyob har godkjent første versjon av helten. En spillbar demo av kjøkkenet er laget med midlertidige former.
 - **22.12.2026:** Helten er tegnet på nytt fra bunnen av, og hun holder ikke lenger jebenaen hele tiden. Den nye helten er satt inn i demoen, og jebenaen står på benken.
+- **22.12.2026:** Claude tegner nå grafikken fra bunnen av med kode, i stedet for at ChatGPT skriver Blender-kode. Eyob har godkjent den nye helten. Kjøkkenet, stua og gangen tegnes videre.
