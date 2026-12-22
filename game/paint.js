@@ -206,6 +206,11 @@ const PAINT = {
     shape(c, oval(w / 2, h / 2, w * .3, h * .22, 18), '#5b3019', .05);
     ink(c, [[w * .28, h * .52], [w * .5, h * .47], [w * .72, h * .5]], .05, GOLD);
   },
+  light(c, w, h) {
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.44)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+  },
   steam(c, w, h) {
     const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
     g.addColorStop(0, 'rgba(255,236,190,.85)'); g.addColorStop(1, 'rgba(255,226,160,0)');

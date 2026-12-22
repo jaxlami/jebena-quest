@@ -1,4 +1,4 @@
-# Demoen av kjøkkenet
+# Demoen
 
 Et lite plattformspill i nettleseren, laget med [Three.js](https://threejs.org) (ligger i `lib/`). Ingen installasjon og ingen byggesteg.
 
@@ -13,7 +13,7 @@ python3 -m http.server 8000 -d game
 | Tast | Handling |
 |---|---|
 | ← → eller A og D | Gå |
-| Mellomrom, ↑ eller W | Hopp |
+| Mellomrom, ↑ eller W | Hopp. Hold inne som liten for å sveve på sjalet eller klatre |
 | Q eller Shift | Bli liten eller stor |
 | E | Dra og løft ting (bare som stor) |
 | ↓ eller S | Hopp ned fra en flate |
@@ -23,10 +23,11 @@ På mobil vises det knapper på skjermen.
 
 ## Filer
 
-- `game.js`: rommet, bevegelsen, gåten og kameraet
+- `game.js`: motoren, altså bevegelsen, kameraet, lyden og styringen
+- `rooms.js`: kjøkkenet, stua og gangen, med flatene, gåten og det som beveger seg i hvert rom
 - `paint.js`: midlertidige former, tegnet med kode
 - `build_art.py`: gjør ferdige bilder fra `art/renders` klare for spillet
-- `test/playthrough.js`: spiller gjennom hele rommet automatisk (krever Playwright)
+- `test/playthrough.js`: spiller gjennom alle rommene automatisk (krever Playwright)
 
 ## Bytt ut de midlertidige formene
 
@@ -71,6 +72,13 @@ Veggen har et ekte hull der vinduet er, så utsikten ligger i et eget lag langt 
 **Pynt uten kollisjon.** `art/renders/kitchen/layers.json` sier hvor resten av bildene står: utsikt, gardiner, lampe, gryte og så videre. Spillet setter dem inn selv. Filen lages av `art/rooms/kitchen.py`, der plasseringen står i listen `LAYERS`. `kitchen_side` er en grå vask som spillet farger og legger på sidene av skap, skuffer og hyller.
 
 `build_art.py` lagrer kjøkkenbildene som WebP, så hele rommet er på rundt 2 MB.
+
+## Lag et nytt rom
+
+1. Legg bildene i `art/renders/<rom>/` sammen med `layers.json`. Alle navn begynner med navnet på rommet.
+2. Kjør `python3 game/build_art.py`.
+3. Legg til `ROOMS.<rom>` i `rooms.js`: `ledges` (flater), `solids` (hindringer), `nearby` og `use` (det hun kan gjøre med E), `step` (regler) og `draw` (ting som beveger seg).
+4. Spill det gjennom i `test/playthrough.js`.
 
 ## Helten og jebenaen
 
