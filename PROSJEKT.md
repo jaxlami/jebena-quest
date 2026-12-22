@@ -71,7 +71,7 @@ Figurene og rommene tegnes med kode. Claude skriver koden. Vi bruker ikke AI-gen
 | 1. Finn stilen: lag helten og kjøkkenet med kode | **Her er vi.** Ny helt er tegnet og er med i demoen. Kjøkkenet er tegnet og venter på at Eyob ser det |
 | 2. Test kjøkkenet med enkle former i 2,5D | **Her er vi.** Spillbar demo er laget og venter på at Eyob prøver den. Koden ligger i `game/` |
 | 3. Sett inn grafikken i kjøkkenet | Gjort. Venter på at Eyob ser det |
-| 4. Lag stua og gangen | Ikke startet |
+| 4. Lag stua og gangen | Første versjon kan spilles i demoen |
 | 5. Lag verandaen og slutten | Ikke startet |
 | 6. Planlegg hus nummer 2 | Senere |
 
@@ -133,3 +133,4 @@ Kjøkkenet ses av en som er liten som en kaffekopp, så alt virker gigantisk. Br
 - **22.12.2026:** Helten er tegnet på nytt fra bunnen av, og hun holder ikke lenger jebenaen hele tiden. Den nye helten er satt inn i demoen, og jebenaen står på benken.
 - **22.12.2026:** Claude tegner nå grafikken fra bunnen av med kode, i stedet for at ChatGPT skriver Blender-kode. Eyob har godkjent den nye helten. Kjøkkenet, stua og gangen tegnes videre.
 - **22.12.2026:** Kjøkkenet er tegnet med kode og satt inn i demoen, med utsikt, pynt og lys i egne lag. Felles pensler og lagregler for rommene ligger i `art/rooms/`.
+- **22.12.2026:** Stua og gangen kan spilles. I stua løfter røkelsesrøyken henne inn i mesoben, og i gangen hopper hun på støvler over smeltevannet. Som liten kan hun sveve på sjalet og klatre. Eyob liker rommene og vil nå ha mer liv i jenta.

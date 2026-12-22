@@ -2,8 +2,8 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
-<title>Jebena Quest: kjøkkenet</title>
-<meta name="claude:search" content="Spillbar demo av et plattformspill med gåter i 2,5D. Spilleren styrer en jente med en magisk jebena som krymper og vokser for å komme seg gjennom et etiopisk-norsk kjøkken og finne kaffebønnene. Malt papirteater i oker, rødt og grønt. Platformer, puzzle game, browser game.">
+<title>Jebena Quest</title>
+<meta name="claude:search" content="Spillbar demo av et plattformspill med gåter i 2,5D. Spilleren styrer en jente med en magisk jebena som krymper og vokser for å finne kaffebønnene i kjøkkenet, stua og gangen i et etiopisk-norsk hjem. Malt papirteater i oker, rødt og grønt. Platformer, puzzle game, browser game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Grenze:wght@500;600&display=swap">
@@ -25,6 +25,8 @@ kbd{font:600 16px/1 Grenze,Georgia,serif;display:inline-block;min-width:28px;tex
 .touch kbd.pc{display:none}
 #pad{display:none}.touch #pad{position:fixed;left:12px;right:12px;bottom:16px;display:flex;justify-content:space-between;align-items:end;gap:8px;pointer-events:none}
 #pad div{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}#pad div:last-child{justify-content:end;max-width:200px}#pad button{min-width:60px;min-height:60px;opacity:.92}
+#stage{transition:opacity .4s}.loading #stage{opacity:0}#wait{position:fixed;left:0;right:0;bottom:24px;margin:0;text-align:center;font-size:18px;display:none}.loading #wait{display:block}
+#pick p{margin:18px 0 0;font-size:18px}#pick p button{font-size:18px;min-height:44px;padding:0 14px;margin-left:4px;background:transparent;border-color:var(--gold);color:var(--paper)}#pick p button:hover{background:var(--red)}
 .card{position:fixed;inset:0;display:grid;place-items:end start;padding:clamp(16px,5vw,64px);background:linear-gradient(75deg,rgba(36,26,24,.88) 0,rgba(36,26,24,.62) 38%,rgba(36,26,24,0) 72%);color:var(--paper);overflow:auto}
 .card>div{max-width:420px}h1{font:600 clamp(44px,8vw,76px)/.95 "Grenze Gotisch",Georgia,serif;margin:0 0 14px;color:var(--gold)}
 .card p{margin:0 0 18px;font-size:20px}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 22px;align-items:center}dt{white-space:nowrap}dd{margin:0}
@@ -33,11 +35,12 @@ kbd{font:600 16px/1 Grenze,Georgia,serif;display:inline-block;min-width:28px;tex
 </style>
 </head>
 <body>
-<canvas id="stage" tabindex="0" aria-label="Spillet: kjøkkenet"></canvas>
+<canvas id="stage" tabindex="0" aria-label="Spillet"></canvas>
+<p id="wait" role="status">Henter rommet …</p>
 <div id="game" hidden>
   <div id="bar">
-    <span id="goal">Finn posen med kaffebønner. Løse bønner: <b id="count">0</b></span>
-    <button id="hint">Hint</button><button id="mute">Lyd av</button><button id="restart">Start på nytt</button>
+    <span id="goal"><span id="goalText">Finn posen med kaffebønner.</span> Løse bønner: <b id="count">0</b></span>
+    <button id="hint">Hint</button><button id="mute">Lyd av</button><button id="restart">Start på nytt</button><button id="rooms">Rom</button>
   </div>
   <div id="prompt" hidden><kbd class="pc">E</kbd><span id="promptText"></span></div>
   <div id="say" role="status"></div>
@@ -48,27 +51,30 @@ kbd{font:600 16px/1 Grenze,Georgia,serif;display:inline-block;min-width:28px;tex
 </div>
 <section class="card" id="start"><div>
   <h1>Jebena Quest</h1>
-  <p>Gjestene kommer snart til kaffeseremoni, men kaffebønnene er borte. Bruk den magiske jebenaen til å bli liten og stor, og finn dem på kjøkkenet.</p>
+  <p>Gjestene kommer snart til kaffeseremoni, men kaffebønnene er borte. Bruk den magiske jebenaen til å bli liten og stor, og finn dem rom for rom.</p>
   <dl>
     <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Gå (eller A og D)</dd>
     <dt><kbd>Mellomrom</kbd></dt><dd>Hopp</dd>
+    <dt>Hold <kbd>Mellomrom</kbd></dt><dd>Svev på sjalet eller klatre, som liten</dd>
     <dt><kbd>Q</kbd></dt><dd>Bli liten eller stor</dd>
     <dt><kbd>E</kbd></dt><dd>Dra og løft ting når du er stor</dd>
     <dt><kbd>↓</kbd></dt><dd>Hopp ned</dd>
   </dl>
   <p id="fail" hidden>Nettleseren klarte ikke å starte 3D-grafikken. Prøv Chrome eller Safari med maskinvareakselerasjon på.</p>
-  <button id="go">Start</button>
+  <div id="pick"><button id="go" data-room="kitchen">Start på kjøkkenet</button>
+  <p>Eller hopp rett til <button data-room="livingroom">Stua</button> <button data-room="hallway">Gangen</button></p></div>
 </div></section>
 <section class="card" id="end" hidden><div>
-  <h1>Du fant bønnene!</h1>
+  <h1 id="endTitle"></h1>
+  <p id="endText"></p>
   <p id="score"></p>
-  <p>Kjøkkenet er klart. Stua er neste rom.</p>
-  <button id="again">Spill igjen</button>
+  <button id="next"></button> <button id="again">Spill igjen</button>
 </div></section>
 <script src="lib/three.min.js"></script>
 <script src="art/manifest.js"></script>
 <script src="art/hero_rig.js"></script>
 <script src="paint.js"></script>
+<script src="rooms.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
