@@ -1,0 +1,250 @@
+{
+ "layers": [
+  {
+   "name": "veranda_outside",
+   "x": -30,
+   "y": -8,
+   "w": 140,
+   "h": 54,
+   "z": -24,
+   "role": "vegg"
+  },
+  {
+   "name": "veranda_trees",
+   "x": -16,
+   "y": -5,
+   "w": 112,
+   "h": 34,
+   "z": -13,
+   "role": "vegg"
+  },
+  {
+   "name": "veranda_wall",
+   "x": -12,
+   "y": 0,
+   "w": 23,
+   "h": 46,
+   "z": -6.4,
+   "role": "pynt"
+  },
+  {
+   "name": "veranda_floor",
+   "x": -12,
+   "y": 0,
+   "w": 104,
+   "h": 33,
+   "z": -7,
+   "role": "gulv",
+   "flat": true
+  },
+  {
+   "name": "veranda_railing",
+   "x": 11,
+   "y": 0,
+   "w": 80,
+   "h": 9.6,
+   "z": -6,
+   "role": "pynt"
+  },
+  {
+   "name": "veranda_lights",
+   "x": 11,
+   "y": 18,
+   "w": 72,
+   "h": 8,
+   "z": -5.4,
+   "role": "pynt",
+   "swing": true
+  },
+  {
+   "name": "veranda_birch",
+   "x": 71,
+   "y": 0,
+   "w": 13,
+   "h": 34,
+   "z": -5,
+   "role": "pynt"
+  },
+  {
+   "name": "veranda_nest",
+   "x": 73.2,
+   "y": 19.4,
+   "w": 6,
+   "h": 3,
+   "z": -4.6,
+   "role": "pynt"
+  },
+  {
+   "name": "veranda_snowman",
+   "x": 28.4,
+   "y": 0,
+   "w": 7.4,
+   "h": 12.2,
+   "z": -4.4,
+   "role": "pynt"
+  },
+  {
+   "name": "veranda_crate",
+   "x": 11.6,
+   "y": 0,
+   "w": 4.6,
+   "h": 2.6,
+   "z": -0.4,
+   "role": "stå"
+  },
+  {
+   "name": "veranda_bench",
+   "x": 17.4,
+   "y": 0,
+   "w": 12,
+   "h": 8.8,
+   "z": -0.6,
+   "role": "stå"
+  },
+  {
+   "name": "veranda_lantern",
+   "x": 25.6,
+   "y": 4.58,
+   "w": 2,
+   "h": 3.7,
+   "z": -0.5,
+   "role": "pynt"
+  },
+  {
+   "name": "veranda_heather",
+   "x": 35.5,
+   "y": 2.4,
+   "w": 5,
+   "h": 2.2,
+   "z": 3.2,
+   "role": "pynt"
+  },
+  {
+   "name": "veranda_planter",
+   "x": 35.5,
+   "y": 0,
+   "w": 5,
+   "h": 2.6,
+   "z": 3.6,
+   "role": "stå"
+  },
+  {
+   "name": "veranda_snowlamp",
+   "x": 45,
+   "y": 0,
+   "w": 5,
+   "h": 3.15,
+   "z": 3.6,
+   "role": "stå"
+  },
+  {
+   "name": "veranda_woodpile",
+   "x": 54.4,
+   "y": 0,
+   "w": 5.4,
+   "h": 3,
+   "z": 3.6,
+   "role": "stå"
+  },
+  {
+   "name": "veranda_firepan",
+   "x": 63.4,
+   "y": 0,
+   "w": 6.4,
+   "h": 3.6,
+   "z": 2.6,
+   "role": "pynt"
+  },
+  {
+   "name": "veranda_fg_branch",
+   "x": -4,
+   "y": 19,
+   "w": 22,
+   "h": 12,
+   "z": 11,
+   "role": "foran",
+   "foreground": true
+  },
+  {
+   "name": "veranda_fg_snow",
+   "x": 62,
+   "y": -4.4,
+   "w": 26,
+   "h": 5,
+   "z": 11,
+   "role": "foran",
+   "foreground": true
+  },
+  {
+   "name": "veranda_emama",
+   "x": 0,
+   "y": 0,
+   "w": 6.4,
+   "h": 12.4,
+   "z": 0,
+   "role": "løs"
+  },
+  {
+   "name": "veranda_mama",
+   "x": 0,
+   "y": 0,
+   "w": 6.6,
+   "h": 14,
+   "z": 0,
+   "role": "løs"
+  },
+  {
+   "name": "veranda_papa",
+   "x": 0,
+   "y": 0,
+   "w": 6.6,
+   "h": 14.6,
+   "z": 0,
+   "role": "løs"
+  },
+  {
+   "name": "veranda_neighbour",
+   "x": 0,
+   "y": 0,
+   "w": 6.4,
+   "h": 15.4,
+   "z": 0,
+   "role": "løs"
+  },
+  {
+   "name": "veranda_table",
+   "x": 0,
+   "y": 0,
+   "w": 11.4,
+   "h": 6.2,
+   "z": 0,
+   "role": "løs"
+  }
+ ],
+ "glows": [
+  {
+   "x": 1.4,
+   "y": 1.6,
+   "d": 9,
+   "z": -6,
+   "o": 0.55,
+   "color": "#ffc56b"
+  },
+  {
+   "x": 26.6,
+   "y": 6,
+   "d": 8,
+   "z": -0.8,
+   "o": 0.5,
+   "color": "#ffbe5a"
+  },
+  {
+   "x": 47.5,
+   "y": 1.4,
+   "d": 8,
+   "z": 3.4,
+   "o": 0.5,
+   "color": "#ffc05e"
+  }
+ ]
+}

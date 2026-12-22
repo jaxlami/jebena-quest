@@ -12,7 +12,8 @@ ROOMS.kitchen = e => {
   let art = {};
   return {
     goal: 'Finn posen med kaffebønner.', next: 'livingroom', won: ['Du fant bønnene!', 'Men posen er nesten tom. Resten må være et annet sted i huset.'],
-    start: { x: 22, z: 5.5 }, snow: [46, 92, 8, 44], looseZ: -1,
+    start: { x: 22, z: 5.5 }, snow: [46, 92, 8, 44], looseZ: -1, greeting: 'Kra! Skjæra har tatt kaffebønnene!',
+    perches: [[37.4, 13.9, -5], [53, 24, -1.8], [75.6, 18, -2.2], [31, 11.4, -5.2]],
     loose: [[30.7, 5.2], [36.4, 8.2], [49.8, 11.8], [61, 11], [75, 19.6], [64, 22.6]],
     reset() { drawers.forEach(d => { d.open = false; d.out = 0; }); lid.open = false; lid.moved = 0; },
     state: () => ({ lid: lid.open, drawers: drawers.map(d => d.open) }),
@@ -90,11 +91,12 @@ ROOMS.livingroom = e => {
   const shelves = surfaces.filter(s => s.layer === inside.show[0]).map(s => ({ ...s, z: .3 }));
   let indoors = false, light = 0, told = false, plumes = [], puffTimer = 0;
   const CUPS = [23.6, 24.92, 26.24], ROUNDS = ['Abol, den første og sterkeste runden.', 'Tona, den andre runden.', 'Baraka, velsignelsen. Nå er kaffen klar til gjestene!'];
-  let poured = 0, steamer = 0, coffee = [];
+  let poured = 0, steamer = 0, coffee = [], watch, sing = 0;
   const smokeX = () => smoke.x + burner.at * travel;
   return {
     goal: 'Finn bønnene i mesoben.', next: 'hallway', won: ['Der lå de!', 'Noen har gjemt bønner i foten av mesoben. Sporet går videre ut i gangen.'],
     start: { x: 6, z: L.level.play_z }, snow: [18, 78, 6, 35], looseZ: 1.7, fade: .92,
+    perches: [[24, 10.1, -4.5], [60.5, 13.6, .1], [67, 18.4, -5.2], [11.2, 18.5, -5.2]],
     loose: [[19, 9.4], [27.6, 6.4], [39.2, 5.4], [45, 5.4], [50.2, 4.4], [74, 4.5]],
     reset() { burner.at = 0; burner.pushed = false; indoors = false; light = 0; told = false; poured = 0; },
     state: () => ({ pushed: burner.pushed, inside: indoors, poured }),
@@ -132,9 +134,13 @@ light = .8; p.cut = false; p.vy += (Math.max(-3, Math.min(6, (TOP - p.y) * 4)) +
       const s = L.parts.smoke;
       plumes = [0, 1].map(() => { const m = e.paper(e.texture('livingroom_smoke'), s.w * .62, s.h * .8); m.renderOrder = -.2; e.add(m); return m; });
       coffee = CUPS.map(x => { const m = e.picture('coffee.webp', .8, .24, -.05); m.position.set(x, 4.2, .15); e.add(m); return m; });
+      const heads = [0, 1].flatMap(j => Array.from({ length: 4 - j }, (_, i) => [18.47 + i * 3.22 + j * 1.61, 19.4 - j * 2.75]));
+      watch = makeEyes(e.THREE, e, heads.flatMap(([x, y]) => [[x - .29, y, .52], [x + .29, y, .52]]), -6.66, -8.96);
       const [spot] = L.level.stand_for; e.jebena(spot.x, spot.y, -.3);
     },
     draw(dt) {
+      const glad = e.girl().acting === 'dance'; watch(dt, e.hero(), glad);
+      if (glad && !e.calm && (sing -= dt) < 0) { sing = .46; e.toss('note', 17.5 + Math.random() * 11, 19, -6, (Math.random() - .5) * 3, 3, 1.3, 1.8, 0); }
       burner.at = e.ease(burner.at, burner.pushed ? 1 : 0, 3.5, dt);
       coffee.forEach((m, i) => m.visible = i < poured);
       if (poured && !e.calm && (steamer += dt) > .35) { steamer = 0; e.wisp(CUPS[Math.floor(Math.random() * poured)], 4.7, .4, (Math.random() - .5) * .4, 1.3, .35, .5); }
@@ -155,11 +161,12 @@ ROOMS.hallway = e => {
   const WATER = [33, 56], COLD = 57.5, SLOTS = [35.4, 40.8, 46.2, 51.6];
   // Den røde og den med pels er lave nok til at hun når opp fra gulvet som liten. De to andre er det ikke.
   const boots = [['felt', 3.9, 11.5], ['fur', 3.4, 16.2], ['beans', 3.9, 20.9], ['red', 3, 25.6]].map(([name, top, home]) => ({ name, top, home, x: home, slot: -1 }));
-  let beans = false, drift = 0;
+  let beans = false, drift = 0, watch;
   const lined = () => SLOTS.map((_, i) => boots.find(b => b.slot === i));
   return {
-    goal: 'Hent bønnene i støvelen og kom deg ut under døra.', next: null, won: ['Ute i snøen!', 'Hun har bønnene fra støvelen og er på vei ut på verandaen. Den kommer senere.'],
+    goal: 'Hent bønnene i støvelen og kom deg ut under døra.', next: 'veranda', won: ['Ute i snøen!', 'Hun har bønnene fra støvelen, men resten av posen har skjæra tatt med seg ut på verandaen.'],
     start: { x: 14.5, z: 5.5 }, snow: [44, 104, -4, 36], looseZ: 2.6,
+    perches: [[27.8, 8.6, -4.3], [40.6, 24.6, -4.8], [62.5, 7.3, -5.8], [12, 0, 3]],
     loose: [[20, 7], [30, 5], [43.8, 6.4], [36, 23.4], [46, 23.4], [64, 2.6]],
     reset() { boots.forEach(b => { b.x = b.home; b.slot = -1; }); beans = false; },
     state: () => ({ boots: Object.fromEntries(boots.map(b => [b.name, b.slot])), beans }),
@@ -207,8 +214,10 @@ ROOMS.hallway = e => {
     build() {
       e.box(17.6, .9, 11.6, 7.65, -6.9, -3.85, '#d29a5e', '#5a2c1c'); e.box(31.05, 21, 25.9, .75, -6.9, -3.65, '#cf9258', '#5b3020');
       e.jebena(24, 8.6, -4.8);
+      watch = makeEyes(e.THREE, e, Array.from({ length: 17 }, (_, i) => -7 + i * 5.9).flatMap(x => [[x - .39, 25.6, .74], [x + .39, 25.6, .74]]), -6.97, -9.95);
     },
     draw(dt) {
+      watch(dt, e.hero(), e.girl().acting === 'dance');
       boots.forEach(b => {
         const to = b.slot < 0 ? b.home : SLOTS[b.slot], n = e.node('hallway_boot_' + b.name);
         b.x = e.ease(b.x, to, 4, dt); if (Math.abs(b.x - to) < .02) b.x = to;
@@ -216,6 +225,126 @@ ROOMS.hallway = e => {
       });
       // Snø i trekken fra døra
       if (!e.calm && (drift += dt) > .3) { drift = 0; e.wisp(76 - Math.random() * 4, .4 + Math.random() * 1.6, -3 + Math.random() * 5, -3 - Math.random() * 2, .2, .12 + Math.random() * .08, .9); }
+    },
+  };
+};
+
+/* ---------- Verandaen: gloa gjennom vinden, bålet og dansekampen mot skjæra ---------- */
+ROOMS.veranda = e => {
+  const BOXES = [{ x: 35.5, w: 5, h: 2.55 }, { x: 45, w: 5, h: 3.05 }, { x: 54.4, w: 5.4, h: 2.95 }].map(b => ({ ...b, y: 0, z: 4 }));
+  const LANTERN = 26.6, PAN = 66.6, PERIOD = 4.6, STAGE = { girl: 62, bird: 73 }, ARROW = { left: '←', right: '→', jump: '↑' }, TONE = { left: 392, right: 523, jump: 659 };
+  const LENGTHS = [3, 4, 5], BEAT = .465;
+  let ember = false, lit = false, clock = 0, caught = 0, duel = null, party = 0, told = false, art = {}, room;
+  const sheltered = p => p.x < 31.5 || BOXES.some(b => p.x > b.x - 3.4 && p.x < b.x && p.y < b.h);
+  const phase = () => clock % PERIOD, blowing = () => !lit && phase() > 3.2, warning = () => !lit && phase() > 2.5 && phase() <= 3.2;
+  const show = () => {
+    const box = e.beats; box.hidden = !duel || duel.phase === 'meet'; if (box.hidden) return;
+    const open = duel.phase === 'show' || duel.help;
+    box.replaceChildren(Object.assign(document.createElement('span'), { textContent: duel.phase === 'show' ? 'Skjæra danser' : 'Din tur' }), ...duel.seq.map((d, i) => {
+      const b = document.createElement('b'); const seen = duel.phase === 'show' ? i <= duel.i : open || i < duel.i; b.textContent = seen ? ARROW[d] : '·';
+      b.className = duel.phase === 'show' ? (i === duel.i ? 'now' : '') : i < duel.i ? 'ok' : i === duel.i ? 'now' : ''; return b;
+    }));
+  };
+  const round = n => {
+    const names = Object.keys(ARROW), seq = []; while (seq.length < LENGTHS[n]) { const d = names[Math.floor(Math.random() * 3)]; if (seq.slice(-2).filter(q => q === d).length < 2) seq.push(d); }
+    duel = { ...duel, round: n, seq, phase: 'wait', i: -1, t: .9, help: false }; e.say(['Se hva skjæra danser, og gjør det samme med piltastene.', 'Hun kan flere trinn!', 'Siste runde. Nå gir hun alt.'][n], 3);
+  };
+  const begin = p => { duel = { phase: 'meet', t: 0, seq: [] }; p.face = 1; const b = e.bird(); b.wild = false; b.sack.visible = true; b.go(STAGE.bird, 0, 5.4); b.cawing(false); SOUND.hush(true); };
+  const celebrate = p => {
+    duel = null; show(); party = .001; room.party = true; p.lean = p.hop = 0; SOUND.hush(false); SOUND.room('party'); const b = e.bird(); b.sack.visible = false; b.given = true; b.cawing(true);
+    e.say('Skjæra bøyer nakken og gir fra seg posen. Hun ville bare bli bedt med på kaffen!', 5); e.pluck([523, 659, 784, 1047], .1); if (!SAVE.has('veranda')) e.dropFeather(b.x, 4);
+  };
+  return room = {
+    goal: 'Få varmen i bålpanna, og få bønnene tilbake.', next: null, outdoors: true, party: false,
+    won: ['Kaffen er servert!', () => SAVE.all() >= 24 ? 'Alle bønnene er funnet, og alle er med rundt bålet. Så god har kaffen aldri smakt. Du har fått et sjal med gullstøv.' : `Bestemor, mamma, pappa, naboen og til og med skjæra får kaffe. Du har funnet ${SAVE.all()} av 24 løse bønner i huset.`],
+    greeting: 'Brr! Her ute er det for kaldt til å vokse.', start: { x: 4, z: 5.5, small: true }, snow: [-14, 94, -2, 40], looseZ: 1.5, fade: .25,
+    perches: [[76.2, 21.4, -4.4]], loose: [[14, 4.4], [21.5, 7], [38, 5], [47.5, 5.6], [52.4, 5.2], [73, 15.5]],
+    reset() { ember = lit = told = false; clock = 0; caught = 0; duel = null; party = 0; room.party = false; room.gust = 0; e.beats.hidden = true; },
+    state: () => ({ ember, lit, windy: blowing(), phase: phase(), duel: duel && { phase: duel.phase, round: duel.round, i: duel.i, seq: duel.seq }, party }),
+    solids: () => BOXES,
+    ledges: () => [{ x: -10, w: 100, y: 0, z: 5.5 }, { x: 11.7, w: 4.4, y: 2.5, z: .1, small: true }, { x: 17.5, w: 11.8, y: 4.58, z: 0, small: true }],
+    noGrow: () => lit ? null : 'For kaldt! Jebenaen damper ikke før hun får varmen.',
+    dry: p => lit || p.x < 31,
+    nearby(p) {
+      if (party || duel) return null;
+      if (!lit && !ember && p.small && p.y > 4 && Math.abs(p.x - LANTERN) < 2) return { light: true, ember: true, x: LANTERN, y: 7.6, z: 0, text: 'Ta en glo fra lykta' };
+      if (!lit && p.small && p.ground && p.y < .1 && Math.abs(p.x - PAN) < 4.6) return { light: true, pan: true, x: PAN, y: 5, z: 2.6, text: ember ? 'Tenn bålet' : 'Bålpanna er kald' };
+      if (lit && p.ground && p.x > 56) return p.small ? { light: true, grow: true, x: PAN, y: 7.5, z: 2.6, text: 'Bli stor i varmen (Q)' } : { duel: true, x: PAN + 3, y: 10, z: 2.6, text: 'By skjæra opp til dans' };
+      return null;
+    },
+    use(n) {
+      const p = e.hero();
+      if (n.ember) { ember = true; e.pluck([392, 494, 587]); e.say('Bær gloa til bålpanna. Søk ly når vinden kommer!', 4.5); }
+      else if (n.pan && !ember) e.no('Den trenger ild. Det brenner et lys i lykta på benken.');
+      else if (n.pan) { ember = false; lit = true; SOUND.whoosh(); SOUND.wind(.06); e.puff(); e.girl().act('cheer'); e.pluck([262, 330, 392, 523], .1); e.say('Så godt og varmt! Nå damper jebenaen igjen.', 4); }
+      else if (n.grow) window.jebena.press('size');
+      else if (n.duel) begin(p);
+    },
+    dance(p) { if (lit && !p.small && !duel && !party && p.x > 50) { begin(p); return true; } return !!(duel || party); },
+    input(a) {
+      if (party) return true; if (!duel) return false;
+      if (duel.phase !== 'play' || !ARROW[a]) return true;
+      e.pluck([TONE[a]], .07, .16); duel.move = a; duel.m = .38; duel.t = 0;
+      if (a === duel.seq[duel.i]) { duel.i++; e.toss('note', e.hero().x, 14, 6, 2, 7, 1.6, 1, 6); if (duel.i >= duel.seq.length) { duel.phase = 'good'; duel.t = 1.2; e.bird().cawing(true); e.girl().act('cheer'); } }
+      else { duel.phase = 'wrong'; duel.t = 1.2; e.bird().cawing(false); e.say('Kra-kra! Ikke helt. Se en gang til.', 2); }
+      show(); return true;
+    },
+    hint(p) {
+      if (duel) return 'Husk rekken med piler, og gjenta den i ditt eget tempo.';
+      if (lit) return p.small ? 'Bli stor ved bålet.' : 'Skjæra elsker eskista. By henne opp til dans ved bålet.';
+      if (ember) return 'Når snøen fyker, må hun stå på venstre side av kassen, snølykta eller vedstabelen. Løp når vinden stilner.';
+      return 'Klatre fra kassen opp på benken, og hent en glo fra lykta.';
+    },
+    view: p => party ? { x: 54, h: 33 } : duel ? { x: 67, h: 25 } : null,
+    step(p, dt) {
+      clock += dt;
+      if (party) {
+        p.busy = .1; p.goal = 58; party += dt;
+        if (party > 10.5) e.win(); return;
+      }
+      if (duel) {
+        p.busy = .1; p.goal = STAGE.girl; p.face = 1; duel.t += duel.phase === 'meet' || duel.phase === 'play' ? dt : -dt; const b = e.bird();
+        duel.m = Math.max(0, (duel.m || 0) - dt); const k = Math.sin(duel.m / .38 * Math.PI);
+        p.lean = { left: .22, right: -.22 }[duel.move] * k || 0; p.hop = duel.move === 'jump' ? k * 3 : 0;
+        if (duel.phase === 'meet' && duel.t > 1.6 && !b.flying) round(0);
+        else if (duel.phase === 'wait' && duel.t <= 0) { duel.phase = 'show'; duel.i = -1; duel.t = 0; }
+        else if (duel.phase === 'show' && duel.t <= 0) {
+          duel.i++; duel.t = BEAT * 1.25;
+          if (duel.i >= duel.seq.length) { duel.phase = 'play'; duel.i = 0; duel.t = 0; } else { const d = duel.seq[duel.i]; b.strike(d); e.pluck([TONE[d] / 2, TONE[d]], .04, .14); }
+          show();
+        } else if (duel.phase === 'play' && duel.t > 9) { duel.phase = 'wait'; duel.t = .4; duel.help = true; }
+        else if (duel.phase === 'wrong' && duel.t <= 0) { duel.phase = 'wait'; duel.t = .3; duel.help = true; show(); }
+        else if (duel.phase === 'good' && duel.t <= 0) { if (duel.round === 2) return celebrate(p); round(duel.round + 1); show(); }
+        return;
+      }
+      if (lit) return;
+      if (blowing() && p.small && !sheltered(p)) {
+        caught += dt; const x = p.x - 4.5 * dt; if (!BOXES.some(b => x - .42 < b.x + b.w && x + .42 > b.x && p.y < b.h)) p.x = x;
+        if (ember && caught > .22) { ember = false; e.puff(); e.pluck([330, 262, 196]); e.girl().act('surprise'); e.say('Vinden slukket gloa! Hent en ny i lykta, og søk ly bak kassene.', 4); }
+      } else caught = 0;
+    },
+    build() {
+      const { paper, texture, add } = e, make = (name, w, h, order) => { const m = paper(texture(name), w, h); m.renderOrder = order; add(m); return m; };
+      art.fire = [0, 1].map(i => make('fire', 5.4, 6.2, -.3 + i * .01)); art.ember = make('flame', 1.3, 1.3, 3.4); art.glow = make('light', 1, 1, 3.3); art.warm = make('light', 1, 1, -.35);
+      art.glow.material.map = art.warm.material.map = texture('light', 1, 1, 128);
+      [art.glow, art.warm].forEach(m => { m.material.blending = e.THREE.AdditiveBlending; m.material.color.set('#ff9f45'); });
+      art.guests = [['mama', 41.5, 6.6, 14], ['emama', 48, 6.4, 12.4], ['papa', 34.6, 6.6, 14.6], ['neighbour', 77.5, 6.4, 15.4]].map(([n, x, w, h], i) => { const m = make('veranda_' + n, w, h, .2 + i * .01); m.userData = { x, h }; return m; });
+      art.table = make('veranda_table', 11.4, 6.2, 4.2); art.table.position.set(45, 3.1, 7.4); e.jebena(57.6, 2.95, 3.9);
+    },
+    draw(dt) {
+      const p = e.hero(), t = e.calm ? 0 : performance.now() / 1000, gust = blowing() ? 1 : warning() ? .35 : lit ? 0 : .06;
+      room.gust = e.ease(room.gust || 0, gust, 6, dt); if (!lit) SOUND.wind(room.gust);
+      if (lit && Math.random() < dt * 9) SOUND.crackle();
+      art.fire.forEach((m, i) => { const k = lit ? 1 : 0, s = m.userData.s = e.ease(m.userData.s || 0, k, 4, dt); m.visible = s > .02; const h = s * (1 + .12 * Math.sin(t * (9 + i * 4) + i * 2)); m.scale.set((i ? -.78 : 1) * s * (1 + .06 * Math.sin(t * 7 + i)), h, 1); m.position.set(PAN + (i ? .5 : -.1), 2.5 + 3.1 * h, 2.5); });
+      art.warm.visible = lit; art.warm.position.set(PAN, 5, 2.4); art.warm.scale.setScalar(30 * (1 + .04 * Math.sin(t * 8))); art.warm.material.opacity = .5;
+      if (lit && !e.calm && Math.random() < dt * 7) e.toss('light', PAN + (Math.random() - .5) * 3, 6, 2.6, (Math.random() - .5) * 2, 5, .35, 1.4, -2);
+      art.ember.visible = art.glow.visible = ember; art.ember.position.set(p.x + p.face * .95, p.y + 1.9, p.z + .2); art.ember.rotation.z = p.vx * .03 + (room.gust || 0) * .5; art.ember.scale.set(1, 1 + .15 * Math.sin(t * 13), 1);
+      art.glow.position.copy(art.ember.position); art.glow.scale.setScalar(6.5 + .4 * Math.sin(t * 11)); art.glow.material.opacity = .65;
+      const on = Math.min(1, party / 1.6), beat = t * 2.15 * Math.PI;
+      art.table.visible = party > 0; art.table.material.opacity = on;
+      art.guests.forEach((m, i) => { const q = m.userData, k = Math.max(0, Math.min(1, party / 1.5 - i * .25)); m.visible = k > 0; m.material.opacity = k; m.position.set(q.x + (1 - k) * (i === 3 ? 8 : -8), q.h / 2 + Math.abs(Math.sin(beat + i)) * .45, -.4); m.rotation.z = Math.sin(beat + i * 1.3) * .035; });
+      if (party && !e.calm && Math.random() < dt * 16) e.toss('popcorn', 30 + Math.random() * 48, 30, Math.random() * 8 - 2, (Math.random() - .5) * 4, -2, .9, 3.2, 12);
+      if (party && e.girl().acting === '' && party < 9.5) e.girl().act('dance');
     },
   };
 };

@@ -72,7 +72,7 @@ Figurene og rommene tegnes med kode. Claude skriver koden. Vi bruker ikke AI-gen
 | 2. Test kjøkkenet med enkle former i 2,5D | **Her er vi.** Spillbar demo er laget og venter på at Eyob prøver den. Koden ligger i `game/` |
 | 3. Sett inn grafikken i kjøkkenet | Gjort. Venter på at Eyob ser det |
 | 4. Lag stua og gangen | Første versjon kan spilles i demoen |
-| 5. Lag verandaen og slutten | Ikke startet |
+| 5. Lag verandaen og slutten | Første versjon kan spilles i demoen. Venter på at Eyob prøver den |
 | 6. Planlegg hus nummer 2 | Senere |
 
 Rekkefølgen på stegene er et forslag.
@@ -134,3 +134,5 @@ Kjøkkenet ses av en som er liten som en kaffekopp, så alt virker gigantisk. Br
 - **22.12.2026:** Claude tegner nå grafikken fra bunnen av med kode, i stedet for at ChatGPT skriver Blender-kode. Eyob har godkjent den nye helten. Kjøkkenet, stua og gangen tegnes videre.
 - **22.12.2026:** Kjøkkenet er tegnet med kode og satt inn i demoen, med utsikt, pynt og lys i egne lag. Felles pensler og lagregler for rommene ligger i `art/rooms/`.
 - **22.12.2026:** Stua og gangen kan spilles. I stua løfter røkelsesrøyken henne inn i mesoben, og i gangen hopper hun på støvler over smeltevannet. Som liten kan hun sveve på sjalet og klatre. Eyob liker rommene og vil nå ha mer liv i jenta.
+- **22.12.2026:** Verandaen kan spilles, så hele huset har en slutt. Hun bærer en glo gjennom vinden, tenner bålet og danser om kapp med skjæra, som gir fra seg bønnene og blir med på kaffen. Skjæra dukker opp i alle rommene og gir bort fjær med etiopiske ordtak når hun danser. Hver fjær gir et nytt sjal. Spillet har fått musikk i etiopiske skalaer, og det husker hva som er funnet. Dette er Claudes forslag, laget etter at Eyob ba om flere kreative ideer.
+- **22.12.2026:** Eyob har bestemt at spillet flyttes til Godot.

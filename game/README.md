@@ -16,7 +16,8 @@ python3 -m http.server 8000 -d game
 | Mellomrom, ↑ eller W | Hopp. Hold inne som liten for å sveve på sjalet eller klatre |
 | Q eller Shift | Bli liten eller stor |
 | E | Dra, løft, ta med jebenaen og hell kaffe (bare som stor) |
-| F | Dans eskista |
+| F | Dans eskista. Danser hun nær skjæra, får hun en fjær med et ordtak |
+| C | Bytt sjal, når hun har fått flere |
 | ↓ eller S | Hopp ned fra en flate |
 | H, R og M | Hint, start på nytt, lyd |
 
@@ -26,10 +27,12 @@ På mobil vises det knapper på skjermen.
 
 - `game.js`: motoren, altså bevegelsen, kameraet, lyden og styringen
 - `hero.js`: alt helten gjør med kroppen og ansiktet. Prøv bevegelsene i `test/hero.html`
-- `rooms.js`: kjøkkenet, stua og gangen, med flatene, gåten og det som beveger seg i hvert rom
+- `music.js`: musikk og lyder, laget mens spillet går. Notene står i `SONGS`, én liste for hvert rom
+- `extras.js`: skjæra, englenes øyne, ordtakene, sjalene og det som lagres i nettleseren
+- `rooms.js`: kjøkkenet, stua, gangen og verandaen, med flatene, gåten og det som beveger seg i hvert rom
 - `paint.js`: midlertidige former, tegnet med kode
 - `build_art.py`: gjør ferdige bilder fra `art/renders` klare for spillet
-- `test/playthrough.js`: spiller gjennom alle rommene automatisk (krever Playwright)
+- `test/playthrough.js`: spiller gjennom alle rommene automatisk (krever Playwright). Ett rom: `node game/test/playthrough.js /tmp/bilder veranda`
 
 ## Bytt ut de midlertidige formene
 
@@ -81,6 +84,12 @@ Veggen har et ekte hull der vinduet er, så utsikten ligger i et eget lag langt 
 2. Kjør `python3 game/build_art.py`.
 3. Legg til `ROOMS.<rom>` i `rooms.js`: `ledges` (flater), `solids` (hindringer), `nearby` og `use` (det hun kan gjøre med E), `step` (regler) og `draw` (ting som beveger seg).
 4. Spill det gjennom i `test/playthrough.js`.
+
+## Skjæra og verandaen
+
+`python3 art/rooms/veranda.py` maler verandaen, gjestene, skjæra, fjæra og ilden. Skjæra er satt sammen av deler i `extras.js` (`makeBird`). `perches` i hvert rom er stedene hun sitter, som `[x, y, dybde]`.
+
+På verandaen er vindens takt (`PERIOD`), lyplassene (`BOXES`) og lengden på dansene (`LENGTHS`) øverst i `ROOMS.veranda`.
 
 ## Helten og jebenaen
 

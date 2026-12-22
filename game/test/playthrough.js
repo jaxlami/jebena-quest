@@ -1,5 +1,5 @@
 // Spiller gjennom rommene i en ekte nettleser med de samme tastene som en spiller.
-// Kjør fra roten av repoet: node game/test/playthrough.js [mappe for skjermbilder]
+// Kjør fra roten av repoet: node game/test/playthrough.js [mappe for skjermbilder] [rom,rom]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), shots = process.argv[2];
@@ -113,7 +113,44 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FEIL: ' + msg); console.
       s = await act(['right', 'jump'], 's.ground && s.y < 1', [], 5); check(s.x > 60 && s.time > 0, 'svever ned på den andre siden'); s = await act([], 'true', ['size']); check(s.small, 'kan ikke vokse i trekken');
       s = await act(['right'], 's.won', [], 5); check(s.won, 'kryper ut under døra'); await snap('5-slutt'); check(!errors.length, 'ingen feil i nettleseren ' + errors.join());
     };
-    const done = await Promise.allSettled([kitchen(), livingroom(), hallway()]);
+    const veranda = async () => {
+      const { page, snap, act, still, errors, check } = await open('veranda'); let s;
+      check((await act([], 'true')).small, 'hun starter som liten'); s = await act([], 'true', ['size']); check(s.small, 'kan ikke vokse i kulda'); await snap('1-ute');
+      const fetchEmber = async () => {
+        await act(['left'], 's.x < 10', [], 8); await act(['right'], 's.x > 10.2'); await still();
+        await act(['right', 'jump'], 's.x > 12.4', ['jump'], 2); await act([], 's.ground'); await still(); await act(['right'], 's.x > 14.6', [], 1); await still();
+        await act(['right', 'jump'], 's.x > 18.2', ['jump'], 2); await act([], 's.ground'); await act(['right'], 's.x > 26'); await still(); s = await act([], '!(s.busy > 0)', ['use']);
+      };
+      await fetchEmber(); check(s.ember, 'henter en glo i lykta'); await snap('2-glo');
+      await act(['right'], 's.x > 41.5 || !s.ember', [], .01); await act(['right'], 's.x > 33.4', [], 3); await still(); await act([], 's.phase > 4.4', [], 6); await act([], 's.phase < .2', [], 2);
+      check((await act([], 'true')).ember, 'kassen gir ly for vinden');
+      await act(['right', 'jump'], 's.x > 36', ['jump'], 2); await act([], 's.ground'); await still(); await act([], 's.windy', [], 5); s = await act([], '!s.windy', [], 3); check(!s.ember, 'vinden slukker gloa oppå kassen'); await snap('3-vind');
+      await fetchEmber(); await act(['right'], 's.x > 33.4', [], 3); await still();
+      for (const [over, next] of [[41.2, 43.4], [50.7, 52.8], [60.4, 62.2]]) {
+        await act([], 's.phase < .15', [], 6); await act(['right', 'jump'], `s.x > ${over - 5}`, ['jump'], 2); await act(['right'], 's.ground', [], 1); s = await act(['right'], `s.x > ${next}`, [], 3); s = await still(); check(s.ember, `gloa er med til ${s.x.toFixed(1)}`);
+      }
+      s = await act([], '!(s.busy > 0)', ['use']); check(s.lit, 'tenner bålet'); await act([], 'false', [], .5); s = await act([], 'true', ['size']); check(!s.small, 'kan vokse i varmen'); await still(); await snap('4-baal');
+      s = await act([], 's.duel && s.duel.phase !== "meet"', ['dance'], 6); check(s.duel, 'byr skjæra opp til dans');
+      s = await act([], 's.duel.phase === "show" && s.duel.i === 1', [], 5); await snap('5-skjaera'); s = await act([], 's.duel.phase === "play"', [], 8);
+      s = await act([], 'true', [s.duel.seq[0] === 'left' ? 'right' : 'left']); check(s.duel.phase === 'wrong', 'feil trinn gir et nytt forsøk');
+      for (let i = 0; i < 3; i++) {
+        s = await act([], 's.duel.phase === "play"', [], 14); for (const d of s.duel.seq) s = await act([], 'true', [d]); if (i === 1) await snap('6-dans');
+        s = await act([], '!s.duel || s.duel.phase !== "good"', [], 3);
+      }
+      check(s.party > 0, 'vinner dansekampen'); s = await act([], 's.party > 4.5', [], 8); check(s.feather, 'får den siste fjæra'); await snap('7-fest');
+      s = await act([], 's.won', [], 10); check(s.won, `kaffen er servert etter ${s.time.toFixed(0)} sekunder`); check(await page.isVisible('#endRooms') && !(await page.isVisible('#next')), 'sluttkortet vises'); await snap('8-slutt');
+      await page.click('#endRooms'); check(/1 av 4/.test(await page.textContent('#album')), 'startsiden husker fjæra'); await page.click('#album'); check(await page.isVisible('#bookList .am'), 'ordtaket kan leses igjen'); await snap('9-bok');
+      check(!errors.length, 'ingen feil i nettleseren ' + errors.join());
+    };
+    const magpie = async () => {
+      for (const room of ['kitchen', 'livingroom', 'hallway']) {
+        const { snap, act, errors, check, page } = await open(room); let s = await act([], '!(s.busy > 0)', ['dance']);
+        s = await act([], 's.feather', [], 8); if (!s.feather) { console.log(room, s.x, s.bird); } check(s.feather, 'skjæra danser med og gir en fjær'); await snap('10-fjaer');
+        check(await page.isVisible('#shawl'), 'nytt sjal kan velges'); check(!errors.length, 'ingen feil i nettleseren ' + errors.join());
+      }
+    };
+    const pick = (process.argv[3] || '').split(',').filter(Boolean), all = { kitchen, livingroom, hallway, veranda, magpie };
+    const done = await Promise.allSettled(Object.keys(all).filter(n => !pick.length || pick.includes(n)).map(n => all[n]()));
     done.filter(d => d.reason).forEach(d => { console.error(d.reason.message.split('\n').slice(0, 3).join(' ')); process.exitCode = 1; });
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e.message); process.exitCode = 1; });
