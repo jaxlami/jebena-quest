@@ -5,7 +5,7 @@
     python3 art/rooms/hallway.py --rask           # halv oppløsning
 
 Alle mål er i spillenheter (1 enhet = 10 cm) med y oppover. Tabellen LAYOUT
-nederst sier hvor hvert bilde står i rommet. Den lagres som layout.json.
+nederst sier hvor hvert bilde står i rommet. Den lagres som layers.json.
 """
 import json
 import math
@@ -679,6 +679,12 @@ def flake(c):
     for a in (0, 60, 120): c.ink([(.5 - .42 * math.cos(math.radians(a)), .5 - .42 * math.sin(math.radians(a))), (.5 + .42 * math.cos(math.radians(a)), .5 + .42 * math.sin(math.radians(a)))], .12, "#ffffff", dry=0, taper=(.4, .4))
 
 
+def glow(c):
+    """Rundt, varmt lys som spillet legger over lampa og lykta."""
+    c.rgb[:] = rgb("#ffcc74"); yy, xx = np.mgrid[0:c.H, 0:c.W] / np.float32(c.W - 1) - .5
+    c.a[:] = np.clip(1 - np.hypot(xx, yy) * 2, 0, 1) ** 2
+
+
 def loose(c): bean(c, .5, .5, .42)
 
 
@@ -704,10 +710,13 @@ LAYOUT = [
     ("boot_red", 35.4, 0, 3.6, 3, 2.4, 170, "støvel"), ("boot_felt", 40.8, 0, 3.6, 3.9, 2.4, 170, "støvel"),
     ("boot_beans", 46.2, 0, 3.6, 5.5, 2.4, 170, "støvel"), ("boot_fur", 51.6, 0, 3.6, 3.6, 2.4, 170, "støvel"),
     ("fg_sleeve", 25, 19.6, 9, 15, 11, 45, "foran"), ("fg_boot", 5, -.4, 7, 7, 11, 45, "foran"),
-    ("flake", 0, 0, 1, 1, 0, 64, "løs"), ("loose", 0, 0, 1, 1, 0, 80, "løs"),
+    ("glow", 0, 0, 1, 1, 0, 256, "løs"), ("flake", 0, 0, 1, 1, 0, 64, "løs"), ("loose", 0, 0, 1, 1, 0, 80, "løs"),
 ]
 # Høyden på flaten hun kan stå på, målt fra gulvet
 TOP = {"boot_felt": 3.9, "boot_red": 3, "boot_beans": 3.9, "boot_fur": 3.6, "dresser": 8.6, "hatshelf": 21.75}
+GLOWS = [(17.6, 19.6, 17, -2.2, .3), (27.1, 10.6, 9, -4.7, .42)]  # x, y, diameter, dybde, styrke
+# Pynt like bak spillaget dempes mot veggfargen, så hun synes godt når hun er liten
+MUTED = {"skis": .16, "radiator": .16, "pegrail": .2}
 ORIGIN = {"outside", "livingroom", "background"}  # disse males i rommets egne koordinater
 
 
@@ -717,6 +726,8 @@ def paint(job):
     c = Canvas(w, h, ppu * scale, ox, oy, seed=100 + i)
     globals()[name](c)
     if role == "vegg" and name != "background": c.a[:] = 1
+    mute = .16 if role == "klær" else MUTED.get(name, 0)
+    if mute: c.haze(OCHRE, mute)
     c.save(OUT / f"hallway_{name}.png")
     return name
 
@@ -730,9 +741,16 @@ def main():
     jobs.sort(key=lambda j: -j[1][3] * j[1][4] * j[1][6] ** 2)
     with ProcessPoolExecutor(4) as pool:
         for name in pool.map(paint, jobs): print("malt:", name, flush=True)
-    keys = ("name", "x", "y", "w", "h", "z", "ppu", "role")
-    rows = [json.dumps({**dict(zip(keys, o)), "name": "hallway_" + o[0], **({"top": TOP[o[0]]} if o[0] in TOP else {})}, ensure_ascii=False) for o in LAYOUT]
-    (OUT / "layout.json").write_text("[\n " + ",\n ".join(rows) + "\n]\n", encoding="utf-8")
+    layers = []
+    for name, x, y, w, h, z, ppu, role in LAYOUT:
+        d = dict(name=f"hallway_{name}", x=x, y=y, w=w, h=h, z=z, role=role)
+        if role == "gulv": d["flat"] = True
+        if role == "foran": d["foreground"] = True
+        if role in ("klær", "klatre") or name in ("lamp", "fg_sleeve"): d["swing"] = True
+        if name in TOP: d["top"] = TOP[name]
+        layers.append(d)
+    glows = [dict(zip("xydzo", g)) for g in GLOWS]
+    (OUT / "layers.json").write_text(json.dumps({"layers": layers, "glows": glows}, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
