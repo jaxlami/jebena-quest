@@ -1,6 +1,6 @@
 """Den magiske jebenaen, en egen ting hun kan plukke opp.
 
-    python3 art/ink/jebena.py     # art/renders/hero/jebena.png og jebena_glow.png
+    python3 art/ink/jebena.py     # jebena, skinnet, brettet med kopper og kaffen i dem
 """
 import json
 import sys
@@ -67,16 +67,57 @@ def jebena():
     return s
 
 
+CUPS = [(118, 78), (260, 70), (402, 78)]
+
+
+def tray():
+    """Rekebot: lavt trebrett med tre små kopper uten hank (sini)."""
+    s = Sheet((0, 0, 520, 230), 2, 92)
+    for x, w in ((66, 26), (428, 26)):
+        leg = [(x, 170, 1), (x + w, 170, 1), (x + w - 4, 222, 1), (x + 4, 222, 1)]
+        s.wash(smooth(leg, True), 'wood_lo')
+        s.ink(leg, 6, closed=True)
+    top = smooth([(14, 142), (60, 122, 1), (460, 122, 1), (506, 142), (496, 184, 1), (24, 184, 1)], True)
+    m = s.wash(top, 'wood', var=.5)
+    s.light([(60, 126), (460, 126), (490, 142), (30, 142)], 'gold_hi', .45, 5, m)
+    s.tibeb([(26, 166), (260, 168), (494, 166)], 27, 17, simple=True)
+    s.ink([(14, 142), (60, 122), (460, 122), (506, 142), (496, 184), (24, 184)], 7, closed=True)
+    s.ink([(20, 150), (260, 152), (500, 150)], 3.4, taper=(.05, .05))
+    for x, y in CUPS:
+        form = smooth([(x - 44, y, 1), (x - 38, y + 36), (x - 20, y + 66, 1), (x + 20, y + 66, 1), (x + 38, y + 36), (x + 44, y, 1)], True)
+        m = s.wash(form, 'cloth', .9)
+        s.glaze([(x - 44, y), (x - 16, y), (x - 12, y + 66), (x - 30, y + 66)], 'cloth_blue', .7, 5, within=m)
+        s.ink([(x - 40, y + 25), (x, y + 32), (x + 40, y + 25)], 5, 'red', (0, 0), clip=True)
+        s.ink([(x - 38, y + 34), (x, y + 41), (x + 38, y + 34)], 2.6, 'gold', (0, 0), clip=True)
+        s.ink([(x - 44, y), (x - 38, y + 36), (x - 20, y + 66), (x + 20, y + 66), (x + 38, y + 36), (x + 44, y)], 5.6, taper=(.05, .05))
+        rim = oval(x, y, 44, 12)
+        r = s.wash(rim, '#d9ceb6')
+        s.glaze(oval(x, y + 5, 36, 6), 'ink_soft', .5, 3, within=r)
+        s.ink(rim, 4.6, closed=True)
+    return s
+
+
+def coffee():
+    """Kaffen i én kopp. Legges midt i åpningen når koppen er skjenket."""
+    s = Sheet((0, 0, 84, 28), 2, 93)
+    o = oval(42, 14, 35, 8)
+    m = s.wash(o, '#3a1d12', 1.)
+    s.light(oval(52, 12, 12, 2.6), 'ochre', .8, 2, m)
+    s.ink(o, 2, '#1f1719', closed=True)
+    return s
+
+
+def halve(s):
+    # Forhåndsmultiplisert alfa, så kantene ikke får glorie.
+    q = np.dstack([s.rgb*s.a[..., None], s.a])
+    q = (q[0::2, 0::2] + q[1::2, 0::2] + q[0::2, 1::2] + q[1::2, 1::2])/4
+    q[..., :3] /= np.maximum(q[..., 3:], 1e-4)
+    return Image.fromarray((np.clip(q, 0, 1)*255 + .5).astype(np.uint8), 'RGBA')
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    big = jebena().image()
-    # Halver med forhåndsmultiplisert alfa, så kantene ikke får glorie.
-    p = np.asarray(big).astype(np.float32)
-    k = p[..., 3:]/255
-    q = np.dstack([p[..., :3]*k, p[..., 3]])
-    q = (q[0::2, 0::2] + q[1::2, 0::2] + q[0::2, 1::2] + q[1::2, 1::2])/4
-    q[..., :3] = q[..., :3]*255/np.maximum(q[..., 3:], 1)
-    img = Image.fromarray(np.clip(q + .5, 0, 255).astype(np.uint8), 'RGBA')
+    img = halve(jebena())
     x0, y0, x1, y1 = img.getchannel('A').point(lambda v: 255*(v > 8)).getbbox()
     img = img.crop((x0, y0, x1, y1))
     img.save(OUT / 'jebena.png')
@@ -93,4 +134,12 @@ if __name__ == '__main__':
         'size': img.size, 'handle': [HANDLE[0]-x0, HANDLE[1]-y0], 'spout': [414-x0, 141-y0], 'glow_padding': pad,
         'height_units': 3.2, 'note': 'height_units er et forslag, målt når hun er stor (13 enheter)',
     }, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(img.size)
+    t = halve(tray())
+    x0, y0, x1, y1 = t.getchannel('A').point(lambda v: 255*(v > 8)).getbbox()
+    t.crop((x0, y0, x1, y1)).save(OUT / 'tray.png')
+    halve(coffee()).save(OUT / 'coffee.png')
+    k = 4.2/(x1 - x0)
+    (OUT / 'tray.json').write_text(json.dumps({
+        'size': [x1-x0, y1-y0], 'units': [4.2, round((y1-y0)*k, 3)], 'units_per_pixel': round(k, 6), 'cups': [[x-x0, y-y0] for x, y in CUPS], 'coffee_size': [84, 28],
+        'note': 'cups er midten av åpningen i hver kopp, i piksler fra øverst til venstre. coffee.png legges med midten der.',
+    }, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
