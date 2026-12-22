@@ -2,45 +2,24 @@
 
 Sist oppdatert: 22. desember 2026
 
+## Kort fortalt
+
+Vi lager et dataspill: et plattformeventyr med gåter, der spilleren styrer en liten jente som kan krympe og vokse.
+
+Spillet foregår i et habesha-hjem i Norge om vinteren. Habesha er et felles ord for folk fra Etiopia og Eritrea. Familien venter gjester til kaffeseremoni, men kaffebønnene er stjålet. Jenta må finne dem før gjestene kommer.
+
+Hun har bestemorens magiske jebena, en kaffekanne av leire. Med kraften fra den kan hun bli så liten at et vanlig kjøkken blir et helt landskap, og stor igjen når hun trenger det. Hvert rom er et nivå: kjøkkenet, stua og gangen. Finalen er på den snødekte verandaen.
+
+Spillet skal se ut som et malt papirteater: flate, håndmalte figurer i et rom med ekte dybde (2,5D). Stilen blander japansk og kinesisk tusjmaling med etiopisk kirkekunst.
+
+Eyob lager spillet sammen med Claude, og bruker ChatGPT og Gemini til bildene. Vi er helt i starten: ideen er på plass, men verken bilder eller spillkode er laget ennå.
+
 ## Til deg som leser (ChatGPT, Gemini eller andre)
 
-1. Les hele filen før du svarer. Den er kilden til hva spillet er og hvor langt vi har kommet.
-2. **Bestemt** ligger fast. **Forslag** er ikke godkjent av Eyob, så ikke behandle det som fakta.
-3. Gjør bare det Eyob ber om, og ett bilde om gangen. Ber Eyob deg fortsette uten å si med hva, gjør det som står under «Neste steg».
-4. Er noe uklart, eller sier Eyob noe annet enn filen, så følg Eyob og si fra om forskjellen.
-5. Svar Eyob på norsk. Bildepromptene er på engelsk og skal brukes ordrett.
-
-## Hvor vi er nå
-
-| Steg | Status |
-|---|---|
-| Spillkonsept | Første versjon er skrevet |
-| 1. Finn stilen: felles stil, helten, kjøkkenet | **Her er vi.** Promptene er klare, ingen bilder er laget ennå |
-| 2. Test kjøkkenet med enkle former i 2,5D | Ikke startet |
-| 3. Sett inn bildene i kjøkkenet | Ikke startet |
-| 4. Lag stua og gangen | Ikke startet |
-| 5. Lag verandaen og slutten | Ikke startet |
-| 6. Planlegg hus nummer 2 | Senere |
-
-Rekkefølgen på stegene er et forslag.
-
-### Neste steg
-
-**ChatGPT lager bilde 1, helten**, med stilreglene og prompten lenger ned. Når Eyob er fornøyd, lages bilde 2, kjøkkenet, i samme samtale. Steg 1 er ferdig når de to ser ut som de hører til samme spill.
-
-### Bilder
-
-| Nr. | Bilde | Lages i | Status |
-|---|---|---|---|
-| 1 | Helten | ChatGPT | Ikke laget |
-| 2 | Kjøkkenet | ChatGPT | Ikke laget |
-
-## Hvem gjør hva
-
-- **Eyob** bestemmer, godkjenner bildene og styrer ChatGPT og Gemini selv.
-- **Claude** har oversikten, skriver promptene, bygger spillet og oppdaterer denne filen.
-- **ChatGPT** finner stilen og lager de første bildene av helten og rommene.
-- **Gemini** lager varianter av ferdige bilder, for eksempel helten i ulike positurer.
+- Filen forklarer hva prosjektet er, så du slipper å gjette. Den er ikke en bestilling. Vent til Eyob ber deg om noe.
+- **Bestemt** ligger fast. **Forslag** er ikke godkjent av Eyob, så ikke behandle det som fakta.
+- Sier Eyob noe annet enn filen, så følg Eyob og si fra om forskjellen.
+- Svar Eyob på norsk. Bildepromptene er på engelsk og skal brukes ordrett, ett bilde om gangen.
 
 ## Bestemt
 
@@ -68,6 +47,49 @@ Rekkefølgen på stegene er et forslag.
 - **Slutten:** bønnene brennes, gjestene kommer, og kaffen serveres i tre runder: abol, tona og baraka.
 
 **Helt åpent:** hva helten heter.
+
+## Ordliste
+
+- **Habesha kemis:** hvit, tradisjonell kjole med vevd bord
+- **Tibeb:** den fargerike, vevde borden
+- **Netela:** tynt, hvitt sjal
+- **Jebena:** kaffekanne av leire
+- **Mesob:** flettet kurvbord til injera
+- **Injera:** mykt, flatt surdeigsbrød
+- **Mitad:** rund stekeplate til injera
+- **Berbere:** rød krydderblanding
+
+## Hvor vi er nå
+
+| Steg | Status |
+|---|---|
+| Spillkonsept | Første versjon er skrevet |
+| 1. Finn stilen: felles stil, helten, kjøkkenet | **Her er vi.** Promptene er klare, ingen bilder er laget ennå |
+| 2. Test kjøkkenet med enkle former i 2,5D | Ikke startet |
+| 3. Sett inn bildene i kjøkkenet | Ikke startet |
+| 4. Lag stua og gangen | Ikke startet |
+| 5. Lag verandaen og slutten | Ikke startet |
+| 6. Planlegg hus nummer 2 | Senere |
+
+Rekkefølgen på stegene er et forslag.
+
+### Neste steg
+
+Når Eyob ber om det, lager ChatGPT **bilde 1, helten**, med stilreglene og prompten lenger ned. Når Eyob er fornøyd, lages bilde 2, kjøkkenet, i samme samtale. Steg 1 er ferdig når de to ser ut som de hører til samme spill.
+
+### Bilder
+
+| Nr. | Bilde | Lages i | Status |
+|---|---|---|---|
+| 1 | Helten | ChatGPT | Ikke laget |
+| 2 | Kjøkkenet | ChatGPT | Ikke laget |
+
+## Hvem gjør hva
+
+- **Eyob** bestemmer, godkjenner bildene og styrer ChatGPT og Gemini selv.
+- **Claude** har oversikten, skriver promptene, bygger spillet og oppdaterer denne filen.
+- **ChatGPT** finner stilen og lager de første bildene av helten og rommene.
+- **Gemini** lager varianter av ferdige bilder, for eksempel helten i ulike positurer.
 
 ## Bildeprompter
 
@@ -113,18 +135,8 @@ BACKGROUND: a pale, simple kitchen wall and a window showing a blue, snowy Norwe
 Warm light inside, cool light outside. No people, no animals.
 ```
 
-## Ordliste
-
-- **Habesha kemis:** hvit, tradisjonell kjole med vevd bord
-- **Tibeb:** den fargerike, vevde borden
-- **Netela:** tynt, hvitt sjal
-- **Jebena:** kaffekanne av leire
-- **Mesob:** flettet kurvbord til injera
-- **Injera:** mykt, flatt surdeigsbrød
-- **Mitad:** rund stekeplate til injera
-- **Berbere:** rød krydderblanding
-
 ## Logg
 
 - **22.12.2026:** Konseptet er skrevet. Tegnestilen og 2,5D er bestemt. Promptene for stilen, helten og kjøkkenet er klare. Denne filen er opprettet.
 - **22.12.2026:** Filen er flyttet til GitHub-repoet jaxlami/jebena-quest. Det er utgaven der som gjelder og holdes oppdatert.
+- **22.12.2026:** Filen starter nå med en enkel beskrivelse av spillet, skrevet for både ChatGPT og Gemini.
